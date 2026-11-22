@@ -1,0 +1,233 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>コテ注意 ショートケーキ</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:transparent;overflow:hidden}svg{display:block}</style></head><body>
+<!-- 1080x1920。 #gb でグリーンバック / #bg で薄ピンク / なしで透過。 render(t) で時刻 t を描画 -->
+<svg id="art" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffc9da"/><stop offset=".45" stop-color="#ff8fb0"/><stop offset=".8" stop-color="#ff6a95"/><stop offset="1" stop-color="#ff8db0"/>
+ </linearGradient>
+ <linearGradient id="creamG" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#fffaf6"/><stop offset="1" stop-color="#fdeee8"/>
+ </linearGradient>
+ <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/>
+ </linearGradient>
+ <linearGradient id="shineG" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+ <linearGradient id="ribbonG" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ff9fbd"/><stop offset=".6" stop-color="#ff6f99"/><stop offset="1" stop-color="#f2557f"/>
+ </linearGradient>
+ <linearGradient id="ribbonIn" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#d93a68"/><stop offset="1" stop-color="#f0638c"/>
+ </linearGradient>
+ <radialGradient id="berryG" cx=".38" cy=".3" r=".8">
+  <stop offset="0" stop-color="#ff8aa6"/><stop offset=".5" stop-color="#ff3f6e"/><stop offset="1" stop-color="#e0204f"/>
+ </radialGradient>
+ <linearGradient id="spongeG" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffeab8"/><stop offset="1" stop-color="#ffd98e"/>
+ </linearGradient>
+ <!-- ガラスのツヤ -->
+ <filter id="spec" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/>
+  <feSpecularLighting in="b" surfaceScale="9" specularConstant="1.3" specularExponent="70" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="50"/></feSpecularLighting>
+  <feComposite in="s" in2="SourceAlpha" operator="in"/>
+ </filter>
+ <filter id="innerDeep" x="-10%" y="-10%" width="120%" height="120%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b"/><feOffset in="b" dy="-10" result="o"/>
+  <feComposite in="SourceAlpha" in2="o" operator="out" result="i"/>
+  <feFlood flood-color="#d92f62" flood-opacity=".5"/><feComposite in2="i" operator="in"/>
+ </filter>
+ <filter id="hiStrip" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="erode" radius="8" result="e"/><feOffset in="e" dy="11" result="o"/>
+  <feComposite in="e" in2="o" operator="out" result="band"/><feGaussianBlur in="band" stdDeviation="1.6" result="bb"/>
+  <feComposite in="bb" in2="e" operator="in" result="bc"/><feFlood flood-color="#fff"/><feComposite in2="bc" operator="in"/>
+ </filter>
+ <filter id="loStrip" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="erode" radius="7" result="e"/><feOffset in="e" dy="-7" result="o"/>
+  <feComposite in="e" in2="o" operator="out" result="band"/><feGaussianBlur in="band" stdDeviation="3" result="bb"/>
+  <feFlood flood-color="#ffd6e2"/><feComposite in2="bb" operator="in"/>
+ </filter>
+ <!-- 文字の中の柄: いちご・ハート・ドット -->
+ <pattern id="pat" width="72" height="72" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+  <g transform="translate(18 20)">
+   <path d="M0 13 C-9 8 -10 -2 -7 -5 C-4 -8 4 -8 7 -5 C10 -2 9 8 0 13Z" fill="#fff" opacity=".95"/>
+   <path d="M-6 -5 L-2 -9 L0 -6 L2 -9 L6 -5 L0 -3Z" fill="#fff" opacity=".95"/>
+  </g>
+  <path d="M54 58 C47 53 47 47 51 47 C53 47 54 49 54 50 C54 49 55 47 57 47 C61 47 61 53 54 58Z" fill="#fff" opacity=".8"/>
+  <circle cx="54" cy="18" r="2.6" fill="#fff" opacity=".7"/><circle cx="18" cy="54" r="2.6" fill="#fff" opacity=".7"/>
+ </pattern>
+ <pattern id="seeds" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+  <ellipse cx="4" cy="4" rx="1.6" ry="2.4" fill="#ffe6a8"/><ellipse cx="12" cy="12" rx="1.6" ry="2.4" fill="#ffe6a8"/>
+ </pattern>
+ <path id="sparkP" d="M0 -30 Q2.2 -2.2 30 0 Q2.2 2.2 0 30 Q-2.2 2.2 -30 0 Q-2.2 -2.2 0 -30Z"/>
+</defs>
+<rect id="bgRect" width="1080" height="1920" fill="none"/>
+<g id="root"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const easeOut=u=>1-Math.pow(1-clamp(u),3);
+if(/gb/.test(location.hash))document.getElementById('bgRect').setAttribute('fill','#00ff00');
+else if(/bg/.test(location.hash))document.getElementById('bgRect').setAttribute('fill','#fdeff4');
+const root=document.getElementById('root');
+const FONT="'M PLUS Rounded 1c'", S=360;
+const LINE='#f0628c', DEPTH='#f59ab5';
+const CH=[
+ {ch:'コ',x:352,y:780,rot:-5},
+ {ch:'テ',x:728,y:762,rot:5},
+ {ch:'注',x:352,y:1160,rot:-3},
+ {ch:'意',x:728,y:1178,rot:4}];
+const LAY=['shadow','outer','line','rim','body','pat','creamSh','cream','deep','caustic','spec','gloss','strip','shine','deco','spark'];
+const L={};for(const n of LAY)L[n]=el('g',{},root);
+const base={'font-family':FONT,'font-weight':900,'font-size':S,'text-anchor':'middle','dominant-baseline':'central','stroke-linejoin':'round','stroke-linecap':'round'};
+
+// 垂れる生クリームの形 (文字の上半分を覆う)
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+function dripPath(y0){
+ let d=`M${-S} ${-S} L${S} ${-S} L${S} ${y0}`;const n=12,w=2*S/n;
+ for(let k=0;k<n;k++){const x=S-k*w;const drip=rnd()<.6;const Ld=drip?S*(.1+rnd()*.22):S*.03;const ww=drip?w*.55:w;
+  if(drip){const xs=x-(w-ww)/2;d+=` L${xs} ${y0} C${xs} ${y0+Ld*1.35} ${xs-ww} ${y0+Ld*1.35} ${xs-ww} ${y0} L${x-w} ${y0}`;}
+  else d+=` Q${x-w/2} ${y0+Ld*2} ${x-w} ${y0}`;}
+ return d+' Z';}
+
+CH.forEach((c,i)=>{
+ c.g={};for(const n of LAY)c.g[n]=el('g',{},L[n]);
+ const T=(p,a)=>{const t=el('text',{...base,...a},p);t.textContent=c.ch;return t;};
+ T(c.g.shadow,{y:13,fill:DEPTH,stroke:DEPTH,'stroke-width':S*.115});
+ T(c.g.outer,{fill:'#fff',stroke:'#fff','stroke-width':S*.115});
+ T(c.g.line,{fill:LINE,stroke:LINE,'stroke-width':S*.07});
+ T(c.g.rim,{fill:'#fff',stroke:'#fff','stroke-width':S*.032});
+ T(c.g.body,{fill:'url(#body)'});
+ const clip=id=>{const cp=el('clipPath',{id},c.g.body);T(cp,{});return `url(#${id})`;};
+ const ck=clip('k'+i);
+ el('rect',{x:-S,y:-S,width:S*2,height:S*2,fill:'url(#pat)','clip-path':ck},c.g.pat);
+ // 生クリーム
+ const dp=dripPath(-S*(.24+((i*7)%3)*.02));
+ el('path',{d:dp,fill:'#f7b3c6',transform:'translate(0 9)','clip-path':ck},c.g.creamSh);
+ el('path',{d:dp,fill:'url(#creamG)','clip-path':ck},c.g.cream);
+ T(c.g.deep,{fill:'#000',filter:'url(#innerDeep)'});
+ const cg=el('g',{'clip-path':ck},c.g.caustic);
+ T(cg,{fill:'none',stroke:'#fff','stroke-width':S*.028,opacity:.85});
+ T(c.g.caustic,{fill:'#000',filter:'url(#loStrip)',opacity:.55});
+ T(c.g.spec,{fill:'#000',filter:'url(#spec)'});
+ T(c.g.strip,{fill:'#000',filter:'url(#hiStrip)',opacity:.88});
+ el('path',{d:`M${-S} ${-S} L${S} ${-S} L${S} ${-S*.13} C${S*.35} ${-S*.03} ${-S*.25} ${-S*.2} ${-S} ${-S*.06}Z`,fill:'url(#gloss)',opacity:.3,'clip-path':ck},c.g.gloss);
+ const sg=el('g',{'clip-path':ck},c.g.shine);
+ c.band=el('g',{},sg);
+ el('polygon',{points:`-36 ${-S} 36 ${-S} -24 ${S} -96 ${S}`,fill:'url(#shineG)'},c.band);
+ el('polygon',{points:`54 ${-S} 70 ${-S} 10 ${S} -6 ${S}`,fill:'#fff',opacity:.8},c.band);
+});
+
+// ===== 飾り =====
+const OUT=(d,p,extra={})=>{ // 白フチ+線+厚み
+ el('path',{d,fill:DEPTH,stroke:DEPTH,'stroke-width':16,'stroke-linejoin':'round',transform:'translate(0 6)',...extra},p);
+ el('path',{d,fill:'#fff',stroke:'#fff','stroke-width':16,'stroke-linejoin':'round',...extra},p);
+ el('path',{d,fill:LINE,stroke:LINE,'stroke-width':6,'stroke-linejoin':'round',...extra},p);};
+// 🎀 リボン
+function ribbon(p,sc){const g=el('g',{transform:`scale(${sc})`},p);
+ const tailL='M-12 8 C-22 40 -40 78 -66 112 L-42 108 L-34 134 C-10 98 4 52 6 12Z';
+ const tailR='M12 8 C22 40 40 78 66 112 L42 108 L34 134 C10 98 -4 52 -6 12Z';
+ const loopL='M-14 -6 C-30 -58 -108 -76 -124 -26 C-134 12 -100 48 -14 12Z';
+ const loopR='M14 -6 C30 -58 108 -76 124 -26 C134 12 100 48 14 12Z';
+ const all=[tailL,tailR,loopL,loopR,'M-22 -20 h44 v40 h-44Z'];
+ const ol=el('g',{},g);
+ for(const [f,w,dy] of [[DEPTH,16,6],['#fff',16,0],[LINE,6,0]])for(const d of all)el('path',{d,fill:f,stroke:f,'stroke-width':w,'stroke-linejoin':'round',transform:`translate(0 ${dy})`},ol);
+ for(const d of [tailL,tailR])el('path',{d,fill:'url(#ribbonG)'},g);
+ el('path',{d:'M-8 20 C-16 46 -28 74 -46 100',stroke:'#c93460','stroke-width':4,fill:'none',opacity:.35,'stroke-linecap':'round'},g);
+ el('path',{d:'M8 20 C16 46 28 74 46 100',stroke:'#c93460','stroke-width':4,fill:'none',opacity:.35,'stroke-linecap':'round'},g);
+ for(const d of [loopL,loopR])el('path',{d,fill:'url(#ribbonG)'},g);
+ // 輪の内側 (折り返しの影)
+ el('path',{d:'M-16 2 C-40 -20 -76 -24 -88 -6 C-70 8 -40 12 -16 6Z',fill:'url(#ribbonIn)',opacity:.75},g);
+ el('path',{d:'M16 2 C40 -20 76 -24 88 -6 C70 8 40 12 16 6Z',fill:'url(#ribbonIn)',opacity:.75,transform:'scale(-1 1) scale(-1 1)'},g);
+ el('path',{d:'M-30 -42 C-56 -56 -96 -52 -110 -26',stroke:'#fff','stroke-width':8,fill:'none','stroke-linecap':'round',opacity:.95},g);
+ el('path',{d:'M30 -42 C56 -56 96 -52 110 -26',stroke:'#fff','stroke-width':8,fill:'none','stroke-linecap':'round',opacity:.95},g);
+ el('circle',{cx:-116,cy:-8,r:4,fill:'#fff'},g);el('circle',{cx:116,cy:-8,r:4,fill:'#fff'},g);
+ // 結び目
+ el('rect',{x:-22,y:-21,width:44,height:42,rx:16,fill:'url(#ribbonG)',stroke:'#e44a78','stroke-width':2},g);
+ el('path',{d:'M-10 -20 C-14 -6 -14 6 -10 20 M10 -20 C14 -6 14 6 10 20',stroke:'#d93a68','stroke-width':3,fill:'none',opacity:.5},g);
+ el('ellipse',{cx:-6,cy:-10,rx:9,ry:5,fill:'#fff'},g);
+ return g;}
+// いちご (ヘタは小さめ・濃いめの緑)
+function berry(p,sc){const g=el('g',{transform:`scale(${sc})`},p);
+ const b='M0 46 C-30 34 -42 6 -38 -14 C-34 -32 -14 -36 0 -32 C14 -36 34 -32 38 -14 C42 6 30 34 0 46Z';
+ OUT(b,g);el('path',{d:b,fill:'url(#berryG)'},g);el('path',{d:b,fill:'url(#seeds)'},g);
+ el('path',{d:'M-24 -18 C-22 -26 -12 -28 -6 -26',stroke:'#fff','stroke-width':7,fill:'none','stroke-linecap':'round'},g);
+ el('circle',{cx:-27,cy:-6,r:3.4,fill:'#fff'},g);
+ const lf='M0 -30 L-22 -40 L-10 -30 L-24 -24 L-6 -26 L0 -18 L6 -26 L24 -24 L10 -30 L22 -40Z';
+ el('path',{d:lf,fill:'#fff',stroke:'#fff','stroke-width':8,'stroke-linejoin':'round'},g);
+ el('path',{d:lf,fill:'#3f8a57',stroke:'#2f6e45','stroke-width':2,'stroke-linejoin':'round'},g);
+ el('path',{d:'M0 -34 C1 -42 4 -48 8 -50',stroke:'#2f6e45','stroke-width':5,fill:'none','stroke-linecap':'round'},g);
+ return g;}
+// 絞り出しクリーム
+function cream(p,sc){const g=el('g',{transform:`scale(${sc})`},p);
+ // 3段に絞ったホイップ
+ const tiers=['M-52 26 C-64 26 -64 4 -46 2 C-30 -4 30 -4 46 2 C64 4 64 26 52 26Z',
+  'M-38 6 C-50 6 -50 -14 -34 -16 C-20 -22 20 -22 34 -16 C50 -14 50 6 38 6Z',
+  'M-22 -14 C-32 -14 -32 -30 -18 -32 C-10 -38 4 -48 10 -58 C14 -46 30 -36 20 -32 C32 -30 32 -14 22 -14Z'];
+ const ol=el('g',{},g);
+ for(const [f,w,dy] of [[DEPTH,16,6],['#fff',16,0],[LINE,6,0]])for(const d of tiers)el('path',{d,fill:f,stroke:f,'stroke-width':w,'stroke-linejoin':'round',transform:`translate(0 ${dy})`},ol);
+ for(const d of tiers){el('path',{d,fill:'url(#creamG)',stroke:'#eab3c2','stroke-width':3},g);}
+ for(const s of ['M-30 18 C-26 10 -18 8 -10 10','M10 10 C18 8 26 10 30 18','M-18 -4 C-12 -10 -4 -10 2 -8','M-10 -24 C-6 -30 0 -34 6 -42'])
+  el('path',{d:s,stroke:'#f0c4cf','stroke-width':3.5,fill:'none','stroke-linecap':'round'},g);
+ el('path',{d:'M-46 10 C-44 6 -38 4 -32 4',stroke:'#fff','stroke-width':5,fill:'none','stroke-linecap':'round'},g);
+ return g;}
+// ショートケーキ (三角の一切れを横から)
+function cake(p,sc){const g=el('g',{transform:`scale(${sc})`},p);
+ const outline='M-80 -30 L40 -52 L86 -30 L86 50 L-80 50Z';
+ OUT(outline,g);
+ el('path',{d:'M-80 -30 L40 -52 L86 -30 L-40 -10Z',fill:'url(#creamG)'},g); // 上の面
+ el('path',{d:'M-80 -30 L-40 -10 L-40 50 L-80 50Z',fill:'#fff3ee'},g); // 側面 (クリーム)
+ el('path',{d:'M-40 -10 L86 -30 L86 50 L-40 50Z',fill:'#fffaf6'},g); // 断面
+ el('path',{d:'M-40 0 L86 -18 L86 6 L-40 22Z',fill:'url(#spongeG)'},g);
+ el('path',{d:'M-40 32 L86 18 L86 40 L-40 50Z',fill:'url(#spongeG)'},g);
+ for(const x of [-14,22,58]){const y=13-(x+40)*0.15;el('path',{d:`M${x-14} ${y+4} A14 12 0 0 1 ${x+14} ${y-1}Z`,fill:'#ff4a76'},g);}
+ el('path',{d:'M-40 -10 L-40 50',stroke:'#f3cdd6','stroke-width':2.5},g);
+ el('path',{d:'M-66 -26 L30 -44',stroke:'#fff','stroke-width':5,'stroke-linecap':'round'},g);
+ const t=el('g',{transform:'translate(16 -60)'},g);cream(t,.5);
+ const b=el('g',{transform:'translate(18 -96) rotate(8)'},g);berry(b,.6);
+ return g;}
+
+const DECO=[
+ [0,ribbon,-.46,-.4,.82,-18],
+ [1,(p)=>{const g=el('g',{},p);cream(el('g',{transform:'translate(-14 30)'},g),1.25);berry(el('g',{transform:'translate(44 -18) rotate(24)'},g),.88);return g;},.44,-.46,1,12],
+ [2,cake,-.4,.44,1.15,-6],
+ [3,ribbon,.44,-.48,.55,16],
+ [3,berry,.48,.42,.95,-16]];
+const decos=DECO.map(([ci,fn,dx,dy,sc,r],k)=>{const g=el('g',{transform:`translate(${dx*S} ${dy*S}) rotate(${r})`},CH[ci].g.deco);
+ const inner=el('g',{},g);fn(inner,sc);return {inner,k};});
+
+const SP=[[CH[0],-.1,-.42,1],[CH[1],-.38,.3,.8],[CH[3],-.4,-.38,1],[CH[2],.42,-.36,.7],[CH[3],.1,.44,.6]];
+const sparks=SP.map(([c,dx,dy,sc],i)=>{const g=el('g',{},L.spark);const inner=el('g',{},g);
+ el('use',{href:'#sparkP',fill:'#ffd1e0',transform:`scale(${sc*1.35})`,opacity:.85},inner);
+ el('use',{href:'#sparkP',fill:'#fff',transform:`scale(${sc})`},inner);
+ return {c,dx,dy,inner,g,ph:i*1.25};});
+
+function render(t){
+ const tl=t*2*Math.PI/2.5;
+ decos.forEach(d=>d.inner.setAttribute('transform',`rotate(${Math.sin(tl*2+d.k*1.3)*6}) scale(${1+Math.sin(tl*2+d.k)*0.04})`));
+ CH.forEach((c,i)=>{
+  const u=(t-0.08-i*0.13)/0.5;
+  let sx=0,sy=0,dy=0;
+  if(u>0){const e=easeOut(u);const wob=Math.sin(clamp(u)*Math.PI*2.2)*(1-clamp(u))*0.22;sx=e*(1+wob);sy=e*(1-wob);dy=(1-e)*70;}
+  const bob=Math.sin(tl+i*1.1)*8, tilt=Math.sin(tl+i*1.1+0.8)*1.6;
+  const tr=`translate(${c.x} ${c.y+bob+dy}) rotate(${c.rot+tilt}) scale(${sx} ${sy})`;
+  for(const n of LAY)if(n!=='spark')c.g[n].setAttribute('transform',tr);
+  c.tr={x:c.x,y:c.y+bob+dy,rot:c.rot+tilt};
+  const k=((t-1.2)%2.5+2.5)%2.5, sw=t<1.2?-1:k/0.75;
+  const gx=-420+sw*1300-(c.x-352)-(c.y-780)*0.45;
+  c.band.setAttribute('transform',`translate(${gx} 0)`);c.band.setAttribute('opacity',sw>=0&&sw<=1.05?1:0);
+ });
+ sparks.forEach(s=>{const c=s.c,a=c.tr.rot*Math.PI/180,lx=s.dx*S,ly=s.dy*S;
+  const x=c.tr.x+lx*Math.cos(a)-ly*Math.sin(a), y=c.tr.y+lx*Math.sin(a)+ly*Math.cos(a);
+  const tw=t<0.9?0:Math.pow(Math.max(0,Math.sin(tl+s.ph)),4);
+  s.g.setAttribute('transform',`translate(${x} ${y})`);s.inner.setAttribute('transform',`scale(${tw}) rotate(${t*45})`);});
+}
+window.render=render;
+const m=location.hash.match(/t=([\d.]+)/);
+document.fonts.ready.then(()=>render(m?parseFloat(m[1]):2.5));
+</script></body></html>
