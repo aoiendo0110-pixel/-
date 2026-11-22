@@ -1,0 +1,374 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>コテ注意 乙女</title>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#ffe6ef;overflow:hidden}svg{display:block}</style></head><body>
+<!-- 1080x1920 (9:16)。 #t=秒 でその瞬間を表示。render(t) で任意の時刻を描画 -->
+<svg id="art" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="stripe" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+  <rect width="120" height="120" fill="#ffe9f1"/><rect width="60" height="120" fill="#ffdbe8"/>
+ </pattern>
+ <pattern id="dotsBg" width="40" height="40" patternUnits="userSpaceOnUse">
+  <circle cx="10" cy="10" r="2.6" fill="#fff" opacity=".7"/><circle cx="30" cy="30" r="2.6" fill="#fff" opacity=".7"/>
+ </pattern>
+ <pattern id="dotsTxt" width="20" height="20" patternUnits="userSpaceOnUse">
+  <circle cx="5" cy="5" r="2.4" fill="#fff" opacity=".55"/><circle cx="15" cy="15" r="2.4" fill="#fff" opacity=".55"/>
+ </pattern>
+ <pattern id="dotsSub" width="14" height="14" patternUnits="userSpaceOnUse">
+  <circle cx="3.5" cy="3.5" r="1.6" fill="#ff9cc3" opacity=".35"/><circle cx="10.5" cy="10.5" r="1.6" fill="#ff9cc3" opacity=".35"/>
+ </pattern>
+ <pattern id="plateDots" width="46" height="46" patternUnits="userSpaceOnUse">
+  <path d="M23 27 C17 22 18 17 23 20 C28 17 29 22 23 27Z" fill="#ffd9e6"/>
+ </pattern>
+ <linearGradient id="txtFill" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffd3e5"/><stop offset=".45" stop-color="#ff9fc8"/><stop offset="1" stop-color="#ff6fae"/>
+ </linearGradient>
+ <linearGradient id="subFill" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fff3f8"/><stop offset="1" stop-color="#ffd2e4"/>
+ </linearGradient>
+ <linearGradient id="hiGrad" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".7" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/>
+ </linearGradient>
+ <linearGradient id="shineGrad" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+ <linearGradient id="bannerG" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffc4da"/><stop offset="1" stop-color="#ff9ec4"/>
+ </linearGradient>
+ <linearGradient id="bannerTail" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#f59abd"/><stop offset="1" stop-color="#ec82ad"/>
+ </linearGradient>
+ <linearGradient id="bowG" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffd0e2"/><stop offset="1" stop-color="#ff9cc2"/>
+ </linearGradient>
+ <linearGradient id="bowWhite" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe3ee"/>
+ </linearGradient>
+ <radialGradient id="bubbleG" cx=".35" cy=".3" r=".75">
+  <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#ffb6d2" stop-opacity=".55"/>
+ </radialGradient>
+ <radialGradient id="heartG" cx=".35" cy=".3" r=".8">
+  <stop offset="0" stop-color="#ffe0ec"/><stop offset=".6" stop-color="#ff9cc4"/><stop offset="1" stop-color="#ff79b0"/>
+ </radialGradient>
+ <radialGradient id="pearlG" cx=".35" cy=".3" r=".75">
+  <stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff4f8"/><stop offset="1" stop-color="#f3cfdc"/>
+ </radialGradient>
+ <radialGradient id="glowBg" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </radialGradient>
+ <!-- ガラスコーティング: アルファをぼかして凸面にし、上からの光で鏡面反射 -->
+ <filter id="glass" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/>
+  <feSpecularLighting in="b" surfaceScale="7" specularConstant="1.15" specularExponent="28" lighting-color="#ffffff" result="s">
+   <feDistantLight azimuth="240" elevation="58"/>
+  </feSpecularLighting>
+  <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b2"/>
+  <feOffset in="b2" dx="0" dy="-7" result="o"/>
+  <feComposite in="SourceAlpha" in2="o" operator="out" result="inner"/>
+  <feFlood flood-color="#e2558f" flood-opacity=".55"/>
+  <feComposite in2="inner" operator="in" result="innerShadow"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="innerShadow"/><feMergeNode in="s2"/></feMerge>
+ </filter>
+ <filter id="glassSub" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/>
+  <feSpecularLighting in="b" surfaceScale="4" specularConstant="1" specularExponent="26" lighting-color="#ffffff" result="s">
+   <feDistantLight azimuth="240" elevation="55"/>
+  </feSpecularLighting>
+  <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="b2"/>
+  <feOffset in="b2" dx="0" dy="-3" result="o"/>
+  <feComposite in="SourceAlpha" in2="o" operator="out" result="inner"/>
+  <feFlood flood-color="#f07aa8" flood-opacity=".45"/>
+  <feComposite in2="inner" operator="in" result="innerShadow"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="innerShadow"/><feMergeNode in="s2"/></feMerge>
+ </filter>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+ <path id="heartP" d="M0 14 C-30 -6 -18 -34 0 -16 C18 -34 30 -6 0 14Z"/>
+ <path id="sparkP" d="M0 -22 Q2.6 -2.6 22 0 Q2.6 2.6 0 22 Q-2.6 2.6 -22 0 Q-2.6 -2.6 0 -22Z"/>
+</defs>
+<g id="root"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const W=1080,H=1920,DUR=6;
+const root=document.getElementById('root');
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const easeOutBack=u=>{u=clamp(u);const c=1.9;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);};
+const easeOut=u=>1-Math.pow(1-clamp(u),3);
+const BEIGE='#d4ab9c', BEIGE_D='#c2968a', PINK_L='#ffb8d2', PINK='#ff8fbc';
+
+// ================= 背景 =================
+const bg=el('g',{},root);
+el('rect',{width:W,height:H,fill:'url(#stripe)',id:'stripeRect'},bg);
+el('rect',{width:W,height:H,fill:'url(#dotsBg)',opacity:.6},bg);
+el('ellipse',{cx:540,cy:960,rx:620,ry:820,fill:'url(#glowBg)',opacity:.75},bg);
+
+// ふわふわ浮かぶもの (プレートの後ろ)
+const floatBack=el('g',{},root);
+const floaters=[];
+function heartGlossy(p,sc,op=1){
+ const g=el('g',{opacity:op},p);
+ el('use',{href:'#heartP',fill:'#fff',stroke:'#fff','stroke-width':7,'stroke-linejoin':'round',transform:`scale(${sc})`},g);
+ el('use',{href:'#heartP',fill:'url(#heartG)',stroke:'#f58ab5','stroke-width':1.6,transform:`scale(${sc})`},g);
+ el('ellipse',{cx:-9*sc,cy:-14*sc,rx:4.5*sc,ry:2.6*sc,fill:'#fff',transform:`rotate(-38 ${-9*sc} ${-14*sc})`},g);
+ el('circle',{cx:-14*sc,cy:-6*sc,r:1.5*sc,fill:'#fff'},g);
+ return g;}
+function sparkle(p,sc,fill='#fff'){
+ const g=el('g',{},p);
+ el('use',{href:'#sparkP',fill:'#ffc3da',transform:`scale(${sc*1.25})`,opacity:.6},g);
+ el('use',{href:'#sparkP',fill,transform:`scale(${sc})`},g);
+ return g;}
+function bubble(p,r){
+ const g=el('g',{},p);
+ el('circle',{r,fill:'url(#bubbleG)',stroke:'#fff','stroke-width':2.2},g);
+ el('ellipse',{cx:-r*.35,cy:-r*.4,rx:r*.25,ry:r*.14,fill:'#fff',transform:`rotate(-35 ${-r*.35} ${-r*.4})`},g);
+ return g;}
+function pearl(p,x,y,r){const g=el('g',{transform:`translate(${x} ${y})`},p);
+ el('circle',{r,fill:'url(#pearlG)',stroke:'#e9c3cf','stroke-width':1},g);
+ el('circle',{cx:-r*.35,cy:-r*.38,r:r*.28,fill:'#fff'},g);return g;}
+
+for(let i=0;i<26;i++){
+ const kind=i%3, x=40+rnd()*1000, y=rnd()*H, sc=.6+rnd()*0.9;
+ const g = kind===0?heartGlossy(floatBack,sc*1.4,.85):kind===1?bubble(floatBack,10+sc*12):sparkle(floatBack,sc*.8);
+ floaters.push({g,x,y,sc,kind,sp:(1+Math.floor(rnd()*3)),ph:rnd()*Math.PI*2,amp:8+rnd()*18,rot:(rnd()-.5)*40});
+}
+
+// ================= 上のレース・フリル =================
+function frillBand(p,flip){
+ const g=el('g',{transform:flip?`translate(0 ${H}) scale(1 -1)`:''},p);
+ el('rect',{x:0,y:0,width:W,height:118,fill:'#ffc2d8'},g);
+ el('rect',{x:0,y:0,width:W,height:118,fill:'url(#dotsBg)'},g);
+ // ピンクのフリル (プリーツ)
+ let d='M0 110';const n=18,w=W/n;
+ for(let i=0;i<n;i++){d+=` Q${i*w+w/2} ${178} ${(i+1)*w} 110`;}
+ d+=` L${W} 100 L0 100Z`;
+ el('path',{d,fill:'#ffb0cc',stroke:'#f592b8','stroke-width':2},g);
+ for(let i=0;i<n;i++){const x=i*w+w/2;el('path',{d:`M${x-14} 118 Q${x} 150 ${x} 165 M${x+14} 118 Q${x} 150 ${x} 165`,stroke:'#f58fb6','stroke-width':2,fill:'none',opacity:.6},g);}
+ // 白いレース
+ const lace=el('g',{},g);const m=24,lw=W/m;
+ let ld='M0 112';for(let i=0;i<m;i++){ld+=` A${lw/2} ${lw/2*1.05} 0 0 0 ${(i+1)*lw} 112`;}
+ el('path',{d:ld+` L${W} 100 L0 100Z`,fill:'#fff',stroke:BEIGE,'stroke-width':2.5,transform:'translate(0 26)'},lace);
+ for(let i=0;i<m;i++){const x=i*lw+lw/2;
+  el('circle',{cx:x,cy:150,r:6.5,fill:'#ffc9dc'},lace);
+  el('circle',{cx:x-11,cy:136,r:3,fill:'#ffd9e6'},lace);el('circle',{cx:x+11,cy:136,r:3,fill:'#ffd9e6'},lace);
+  el('circle',{cx:x,cy:176,r:3.4,fill:'#fff',stroke:BEIGE,'stroke-width':1.5},lace);}
+ el('path',{d:`M0 122 L${W} 122`,stroke:BEIGE,'stroke-width':2.2,'stroke-dasharray':'8 7'},g);
+ return g;}
+const topBand=frillBand(root,false);
+const botBand=frillBand(root,true);
+
+// パールのドレープ
+function pearlSwag(p,y0,sag,flip){
+ const g=el('g',{},p);
+ const hooks=[0,270,540,810,1080];
+ for(let k=0;k<4;k++){const x1=hooks[k],x2=hooks[k+1];
+  for(let i=0;i<=16;i++){const u=i/16;const x=x1+(x2-x1)*u;const y=y0+(flip?-1:1)*sag*4*u*(1-u);pearl(g,x,y,i%4===0?8:6);}}
+ return g;}
+const swagTop=pearlSwag(root,196,58,false);
+const swagBot=pearlSwag(root,H-196,58,true);
+
+// リボン
+function bow(p,sc,white=false){
+ const g=el('g',{transform:`scale(${sc})`},p);
+ const fill=white?'url(#bowWhite)':'url(#bowG)', line=white?BEIGE:'#ec7fab', inner=white?'#f6d3df':'#ff86b5';
+ // しっぽ
+ el('path',{d:'M-8 8 C-22 40 -34 70 -48 96 L-30 88 L-22 108 C-8 76 2 40 6 10Z',fill,stroke:line,'stroke-width':3,'stroke-linejoin':'round'},g);
+ el('path',{d:'M8 8 C22 40 34 70 48 96 L30 88 L22 108 C8 76 -2 40 -6 10Z',fill,stroke:line,'stroke-width':3,'stroke-linejoin':'round'},g);
+ // わっか
+ el('path',{d:'M-6 -2 C-30 -46 -92 -56 -100 -14 C-106 22 -60 40 -6 6Z',fill,stroke:line,'stroke-width':3,'stroke-linejoin':'round'},g);
+ el('path',{d:'M6 -2 C30 -46 92 -56 100 -14 C106 22 60 40 6 6Z',fill,stroke:line,'stroke-width':3,'stroke-linejoin':'round'},g);
+ el('path',{d:'M-14 0 C-36 -26 -70 -30 -76 -10 C-60 -2 -36 4 -14 0Z',fill:inner,opacity:.55},g);
+ el('path',{d:'M14 0 C36 -26 70 -30 76 -10 C60 -2 36 4 14 0Z',fill:inner,opacity:.55},g);
+ el('path',{d:'M-30 -34 C-52 -40 -80 -34 -86 -16',stroke:'#fff','stroke-width':5,fill:'none','stroke-linecap':'round',opacity:.9},g);
+ el('path',{d:'M30 -34 C52 -40 80 -34 86 -16',stroke:'#fff','stroke-width':5,fill:'none','stroke-linecap':'round',opacity:.9},g);
+ // 結び目
+ el('rect',{x:-17,y:-18,width:34,height:34,rx:13,fill,stroke:line,'stroke-width':3},g);
+ el('ellipse',{cx:-5,cy:-8,rx:7,ry:4,fill:'#fff',opacity:.9},g);
+ return g;}
+const hookBows=[];
+for(const x of [0,270,540,810,1080]){
+ const t=el('g',{transform:`translate(${x} 196)`},root);const b=el('g',{},t);bow(b,.42);hookBows.push(b);
+ const t2=el('g',{transform:`translate(${x} ${H-196}) scale(1 -1)`},root);const b2=el('g',{},t2);bow(b2,.42);hookBows.push(b2);}
+
+// ================= Caution =================
+const caution=el('g',{transform:'translate(540 420)'},root);
+el('text',{'font-family':"'Dancing Script'",'font-size':92,'text-anchor':'middle','dominant-baseline':'central',fill:'#fff',stroke:'#fff','stroke-width':16,'stroke-linejoin':'round'},caution).textContent='Caution';
+el('text',{'font-family':"'Dancing Script'",'font-size':92,'text-anchor':'middle','dominant-baseline':'central',fill:'#ff8dba',stroke:BEIGE,'stroke-width':2},caution).textContent='Caution';
+const wingSlotL=el('g',{transform:'translate(-205 0)'},caution), wingSlotR=el('g',{transform:'translate(205 0)'},caution);
+const cH1=el('g',{transform:'translate(-230 6)'},caution);heartGlossy(cH1,1.3);
+const cH2=el('g',{transform:'translate(230 6)'},caution);heartGlossy(cH2,1.3);
+
+// ================= プレート (羽・レース縁) =================
+const plateWrap=el('g',{},root);
+const plate=el('g',{},plateWrap);
+// 天使の羽
+function wing(p,dir){
+ const g=el('g',{},p);
+ const feathers=[[0,0,70,40,-10],[16,34,62,34,10],[28,64,50,28,28]];
+ for(const [x,y,rx,ry,r] of feathers.slice().reverse()){
+  el('ellipse',{cx:dir*(x+rx*.75),cy:y,rx,ry,transform:`rotate(${dir*r} ${dir*(x+rx*.75)} ${y})`,fill:'#fff',stroke:BEIGE,'stroke-width':4},g);
+  el('ellipse',{cx:dir*(x+rx*.6),cy:y+ry*.35,rx:rx*.6,ry:ry*.3,transform:`rotate(${dir*r} ${dir*(x+rx*.6)} ${y+ry*.35})`,fill:'#ffe1ec'},g);}
+ return g;}
+
+// レースの縁
+const PX=118,PY=600,PW=844,PH=720,PR=60;
+const laceEdge=el('g',{},plate);
+(function(){const per=2*(PW+PH);const n=Math.round(per/40);
+ const pts=[];
+ for(let i=0;i<n;i++){let s=i/n*per;let x,y;
+  if(s<PW){x=PX+s;y=PY;}else if((s-=PW)<PH){x=PX+PW;y=PY+s;}else if((s-=PH)<PW){x=PX+PW-s;y=PY+PH;}else{s-=PW;x=PX;y=PY+PH-s;}
+  pts.push([x,y]);}
+ for(const [x,y] of pts)el('circle',{cx:x,cy:y,r:24,fill:'#fff',stroke:BEIGE,'stroke-width':3},laceEdge);
+ el('rect',{x:PX-2,y:PY-2,width:PW+4,height:PH+4,rx:PR,fill:'#fff'},laceEdge);
+ for(const [x,y] of pts){const dx=x-540,dy=y-960,l=Math.hypot(dx,dy);el('circle',{cx:x+dx/l*12,cy:y+dy/l*12,r:4,fill:'#ffd3e3'},laceEdge);}
+})();
+el('rect',{x:PX+10,y:PY+10,width:PW-20,height:PH-20,rx:PR-8,fill:'#fffafc',stroke:BEIGE,'stroke-width':3},plate);
+el('rect',{x:PX+10,y:PY+10,width:PW-20,height:PH-20,rx:PR-8,fill:'url(#plateDots)',opacity:.9},plate);
+el('rect',{x:PX+30,y:PY+30,width:PW-60,height:PH-60,rx:PR-24,fill:'none',stroke:'#efc6d4','stroke-width':3.5,'stroke-dasharray':'12 10','stroke-linecap':'round'},plate);
+// 四隅のハート
+for(const [x,y] of [[PX+70,PY+70],[PX+PW-70,PY+70],[PX+70,PY+PH-70],[PX+PW-70,PY+PH-70]]){const g=el('g',{transform:`translate(${x} ${y})`},plate);heartGlossy(g,.8);}
+// プレート上のパール
+const plateBowT=el('g',{transform:`translate(540 ${PY+4})`},plate);const plateBow=el('g',{},plateBowT);bow(plateBow,1.05,false);
+el('ellipse',{cx:0,cy:-6,rx:10,ry:10,fill:'#ff9cc3',stroke:'#ec7fab','stroke-width':2},plateBow).setAttribute('transform','scale(1.15)');
+
+const wingLi=el('g',{},wingSlotL), wingRi=el('g',{},wingSlotR);
+wing(el('g',{transform:'scale(.95) translate(0 -18)'},wingLi),-1);wing(el('g',{transform:'scale(.95) translate(0 -18)'},wingRi),1);
+caution.appendChild(cH1);caution.appendChild(cH2);
+// ================= メインの文字 (コテ注意) =================
+const MAIN=[
+ {ch:'コ',x:398,y:808,rot:-7,size:290},
+ {ch:'テ',x:688,y:796,rot:6,size:285},
+ {ch:'注',x:396,y:1112,rot:-4,size:285},
+ {ch:'意',x:690,y:1120,rot:6,size:290}];
+const FONT="'Mochiy Pop One'";
+const txtBase=s=>({'font-family':FONT,'font-size':s,'text-anchor':'middle','dominant-baseline':'central','stroke-linejoin':'round','stroke-linecap':'round'});
+const mainG=el('g',{},root);
+const LAYERS=['glow','shadow','outline','white','rim','fill','hi','shine','spark'];
+const L={};for(const n of LAYERS)L[n]=el('g',n==='glow'?{filter:'url(#glow)',opacity:.85}:{},mainG);
+MAIN.forEach((c,i)=>{
+ c.g={};const s=c.size;
+ for(const n of LAYERS)c.g[n]=el('g',{},L[n]);
+ const T=(p,a)=>{const t=el('text',{...txtBase(s),...a},p);t.textContent=c.ch;return t;};
+ T(c.g.glow,{fill:'#ff9cc6',stroke:'#ffb3d1','stroke-width':s*.28});
+ T(c.g.shadow,{x:0,y:12,fill:BEIGE_D,stroke:BEIGE_D,'stroke-width':s*.22,opacity:.45});
+ T(c.g.outline,{fill:BEIGE,stroke:BEIGE,'stroke-width':s*.2});
+ T(c.g.white,{fill:'#fff',stroke:'#fff','stroke-width':s*.155});
+ T(c.g.rim,{fill:'#ffc6db',stroke:'#ff9fc5','stroke-width':s*.06});
+ const fg=el('g',{filter:'url(#glass)'},c.g.fill);
+ T(fg,{fill:'url(#txtFill)'});
+ T(fg,{fill:'url(#dotsTxt)'});
+ // ツヤ (クリップしたハイライト)
+ const cp=el('clipPath',{id:'cp'+i},c.g.hi);T(cp,{});
+ const hi=el('g',{'clip-path':`url(#cp${i})`},c.g.hi);
+ el('path',{d:`M${-s*.6} ${-s*.6} L${s*.6} ${-s*.6} L${s*.6} ${-s*.12} C${s*.25} ${-s*.02} ${-s*.2} ${-s*.18} ${-s*.6} ${-s*.04}Z`,fill:'url(#hiGrad)',opacity:.78},hi);
+ el('ellipse',{cx:-s*.28,cy:-s*.3,rx:s*.08,ry:s*.035,fill:'#fff',transform:`rotate(-30 ${-s*.28} ${-s*.3})`},hi);
+ // キラッと光る帯
+ const cp2=el('clipPath',{id:'cs'+i},c.g.shine);T(cp2,{});
+ const sh=el('g',{'clip-path':`url(#cs${i})`},c.g.shine);
+ c.band=el('polygon',{points:`${-40} ${-s} ${40} ${-s} ${-10} ${s} ${-90} ${s}`,fill:'url(#shineGrad)'},sh);
+ c.band2=el('polygon',{points:`${-6} ${-s} ${12} ${-s} ${-38} ${s} ${-56} ${s}`,fill:'#fff',opacity:.6},sh);
+ // 小さなきらめき
+ c.sp=el('g',{transform:`translate(${s*.32} ${-s*.36})`},c.g.spark);c.spi=sparkle(c.sp,.9);
+});
+
+// ================= サブ (御相手様映り込みあり) =================
+const subWrap=el('g',{transform:'translate(540 1470)'},root);
+const sub=el('g',{},subWrap);
+const BW=430,BH=72;
+// しっぽ
+for(const d of [-1,1]){
+ el('path',{d:`M${d*(BW-40)} ${-BH+30} L${d*(BW+80)} ${-BH+30} L${d*(BW+40)} ${30} L${d*(BW+80)} ${BH+30} L${d*(BW-40)} ${BH+30}Z`,fill:'url(#bannerTail)',stroke:BEIGE,'stroke-width':4,'stroke-linejoin':'round'},sub);
+ el('path',{d:`M${d*(BW-40)} ${BH+30} L${d*BW} ${BH} L${d*(BW-40)} ${BH}Z`,fill:'#d9739f'},sub);
+ el('path',{d:`M${d*(BW-30)} ${-BH+44} L${d*(BW+56)} ${-BH+44} M${d*(BW-30)} ${BH+16} L${d*(BW+56)} ${BH+16}`,stroke:'#fff','stroke-width':3,'stroke-dasharray':'8 7',opacity:.8},sub);
+}
+el('rect',{x:-BW,y:-BH,width:BW*2,height:BH*2,rx:18,fill:'url(#bannerG)',stroke:BEIGE,'stroke-width':4},sub);
+el('rect',{x:-BW+8,y:-BH+8,width:BW*2-16,height:BH*.75,rx:12,fill:'#fff',opacity:.28},sub);
+el('rect',{x:-BW+14,y:-BH+14,width:BW*2-28,height:BH*2-28,rx:10,fill:'none',stroke:'#fff','stroke-width':3,'stroke-dasharray':'10 8',opacity:.9},sub);
+const SUBT='御相手様映り込みあり', SS=70;
+const subTxt=el('g',{},sub);
+const ST=(p,a)=>{const t=el('text',{'font-family':"'M PLUS Rounded 1c'",'font-weight':900,'font-size':SS,'text-anchor':'middle','dominant-baseline':'central','stroke-linejoin':'round',x:0,y:2,...a},p);t.textContent=SUBT;return t;};
+ST(subTxt,{fill:'#e9709f',stroke:'#e9709f','stroke-width':16,y:6,opacity:.5});
+ST(subTxt,{fill:'#ec78a6',stroke:'#ec78a6','stroke-width':14});
+const sf=el('g',{filter:'url(#glassSub)'},subTxt);
+ST(sf,{fill:'url(#subFill)'});ST(sf,{fill:'url(#dotsSub)'});
+const scp=el('clipPath',{id:'scp'},subTxt);ST(scp,{});
+const shi=el('g',{'clip-path':'url(#scp)'},subTxt);
+el('rect',{x:-BW,y:-SS*.55,width:BW*2,height:SS*.42,fill:'#fff',opacity:.55},shi);
+const subBand=el('polygon',{points:`-30 -60 30 -60 0 60 -60 60`,fill:'url(#shineGrad)'},shi);
+// 帯の上のハート
+const subHeartL=el('g',{},sub), subHeartR=el('g',{},sub);
+heartGlossy(subHeartL,1.2);heartGlossy(subHeartR,1.2);
+
+// ================= 下のハート3つ =================
+const trio=[];
+for(let i=0;i<3;i++){const g=el('g',{},root);heartGlossy(g,1.6+(i===1?.5:0));trio.push(g);}
+
+// 手前のきらめき
+const floatFront=el('g',{},root);const fronts=[];
+const FP=[[150,560],[930,540],[90,1260],[985,1340],[200,1700],[880,1690],[520,330],[60,860],[1020,980],[300,1600],[770,1610]];
+FP.forEach(([x,y],i)=>{const g=el('g',{},floatFront);sparkle(g,.6+((i*37)%10)/12,i%3?'#fff':'#ffe3ee');fronts.push({g,x,y,ph:i*1.7});});
+
+// ================= アニメーション =================
+function render(t){
+ const tl=t*2*Math.PI/DUR; // ループ用 (6秒で1周)
+ document.getElementById('stripe').setAttribute('patternTransform',`rotate(-35) translate(${(t/DUR*120)%120} 0)`);
+ floaters.forEach(f=>{
+  const y=((f.y - t/DUR*H*0.35*f.sp)%H+H)%H;
+  const x=f.x+Math.sin(tl*f.sp*.5+f.ph)*f.amp;
+  const sc=f.kind===2?(.55+.45*Math.abs(Math.sin(tl*1.5+f.ph))):1;
+  f.g.setAttribute('transform',`translate(${x} ${y}) rotate(${f.rot+Math.sin(tl+f.ph)*10}) scale(${sc})`);
+ });
+ hookBows.forEach((b,i)=>b.setAttribute('transform',`rotate(${Math.sin(tl*2+i)*5})`));
+ // 登場
+ const ent=easeOut(t/0.5);
+ root.setAttribute('opacity',Math.min(1,0.25+ent));
+ const cIn=easeOutBack((t-0.15)/0.6);
+ caution.setAttribute('transform',`translate(540 ${420+Math.sin(tl)*6}) scale(${Math.max(0,cIn)})`);
+ cH1.setAttribute('transform',`translate(-205 ${6+Math.sin(tl*2)*6}) rotate(${-12+Math.sin(tl*2)*8})`);
+ cH2.setAttribute('transform',`translate(205 ${6+Math.sin(tl*2+1)*6}) rotate(${12-Math.sin(tl*2+1)*8})`);
+ const pIn=easeOutBack(t/0.55);
+ const pb=Math.sin(tl)*6;
+ plateWrap.setAttribute('transform',`translate(540 ${960+pb}) scale(${Math.max(0.01,pIn)}) translate(-540 -960)`);
+ wingLi.setAttribute('transform',`rotate(${Math.sin(tl*2)*8})`);wingRi.setAttribute('transform',`rotate(${-Math.sin(tl*2)*8})`);
+ plateBow.setAttribute('transform',`rotate(${Math.sin(tl*2)*4})`);
+ // 1文字ずつポン
+ MAIN.forEach((c,i)=>{
+  const u=(t-0.35-i*0.16)/0.55;
+  const sIn=u<=0?0:easeOutBack(u);
+  const drop=(1-easeOut(u))*-60;
+  const bob=Math.sin(tl*2+i*1.3)*7;
+  const wob=Math.sin(tl*2+i*1.3+1)*2.2;
+  const tr=`translate(${c.x} ${c.y+pb+bob+drop}) rotate(${c.rot+wob}) scale(${Math.max(0,sIn)})`;
+  for(const n of LAYERS)c.g[n].setAttribute('transform',tr);
+  // キラッ (2秒ごとに左上→右下へ)
+  const cyc=((t-1.6)%2+2)%2, sw=t<1.6?-1:cyc/0.7;
+  const gx=-200+sw*1100 - (c.x-220) + (c.y-800)*0.35;
+  c.band.setAttribute('transform',`translate(${gx} 0)`);c.band2.setAttribute('transform',`translate(${gx+40} 0)`);
+  c.band.setAttribute('opacity',sw>=0&&sw<=1.2?1:0);c.band2.setAttribute('opacity',sw>=0&&sw<=1.2?.6:0);
+  const tw=Math.pow(Math.max(0,Math.sin(tl*1.5+i*1.7)),6);
+  c.spi.setAttribute('transform',`scale(${tw*1.2}) rotate(${t*90})`);
+ });
+ // サブの帯
+ const bIn=easeOutBack((t-1.15)/0.5);
+ sub.setAttribute('transform',`translate(0 ${Math.sin(tl+1)*5}) scale(${Math.max(0,bIn)} ${Math.max(0,Math.min(1.2,bIn))})`);
+ const tIn=clamp((t-1.35)/0.3);
+ subTxt.setAttribute('opacity',tIn);
+ const ss=((t-1.9)%2+2)%2/0.8;
+ subBand.setAttribute('transform',`translate(${-480+ss*960} 0)`);subBand.setAttribute('opacity',t>1.9&&ss<=1?1:0);
+ subHeartL.setAttribute('transform',`translate(${-BW-6} ${-BH+4+Math.sin(tl*2)*5}) rotate(-18)`);
+ subHeartR.setAttribute('transform',`translate(${BW+6} ${-BH+4+Math.sin(tl*2+2)*5}) rotate(18)`);
+ trio.forEach((g,i)=>{
+  const u=easeOutBack((t-1.5-i*0.12)/0.5);
+  const x=540+(i-1)*120, y=1660+Math.sin(tl*2+i*1.4)*10-(i===1?10:0);
+  g.setAttribute('transform',`translate(${x} ${y}) rotate(${(i-1)*14+Math.sin(tl*2+i)*6}) scale(${Math.max(0,u)})`);
+ });
+ fronts.forEach(f=>{const s=Math.pow(Math.max(0,Math.sin(tl*1.5+f.ph)),3);f.g.setAttribute('transform',`translate(${f.x} ${f.y}) scale(${s}) rotate(${t*60})`);});
+}
+window.render=render;
+const m=location.hash.match(/t=([\d.]+)/);
+document.fonts.ready.then(()=>render(m?parseFloat(m[1]):3));
+</script></body></html>
