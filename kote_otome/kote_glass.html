@@ -1,0 +1,157 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>コテ注意 ガラス文字</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@900&family=M+PLUS+Rounded+1c:wght@900&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:transparent;overflow:hidden}svg{display:block}</style></head><body>
+<!-- 1080x1920 透過。 #font=zen|mplus|mochiy  #bg で確認用の背景  render(t) で時刻 t の描画 -->
+<svg id="art" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffc2dd"/>
+  <stop offset=".42" stop-color="#ff8cc1"/>
+  <stop offset=".78" stop-color="#ff5aa5"/>
+  <stop offset="1" stop-color="#ff86bd"/>
+ </linearGradient>
+ <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+  <stop offset=".55" stop-color="#fff" stop-opacity=".75"/>
+  <stop offset="1" stop-color="#fff" stop-opacity=".25"/>
+ </linearGradient>
+ <linearGradient id="caustic" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffe3f0" stop-opacity="0"/>
+  <stop offset="1" stop-color="#ffe3f0" stop-opacity=".9"/>
+ </linearGradient>
+ <linearGradient id="shineG" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+  <stop offset=".5" stop-color="#fff" stop-opacity="1"/>
+  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+ <!-- 縁に沿った鋭い鏡面反射 -->
+ <filter id="spec" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/>
+  <feSpecularLighting in="b" surfaceScale="9" specularConstant="1.3" specularExponent="70" lighting-color="#fff" result="s">
+   <feDistantLight azimuth="235" elevation="50"/>
+  </feSpecularLighting>
+  <feComposite in="s" in2="SourceAlpha" operator="in"/>
+ </filter>
+ <!-- 下側の内側の濃い影 (厚みのあるガラス) -->
+ <filter id="innerDeep" x="-10%" y="-10%" width="120%" height="120%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b"/>
+  <feOffset in="b" dy="-10" result="o"/>
+  <feComposite in="SourceAlpha" in2="o" operator="out" result="i"/>
+  <feFlood flood-color="#d8327f" flood-opacity=".55"/>
+  <feComposite in2="i" operator="in"/>
+ </filter>
+ <!-- 各線の上側に沿う白いツヤ (内側に少し入った帯) -->
+ <filter id="hiStrip" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="erode" radius="8" result="e"/>
+  <feOffset in="e" dy="11" result="o"/>
+  <feComposite in="e" in2="o" operator="out" result="band"/>
+  <feGaussianBlur in="band" stdDeviation="1.6" result="bb"/>
+  <feComposite in="bb" in2="e" operator="in" result="bc"/>
+  <feFlood flood-color="#fff"/>
+  <feComposite in2="bc" operator="in"/>
+ </filter>
+ <!-- 各線の下側の照り返し -->
+ <filter id="loStrip" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="erode" radius="7" result="e"/>
+  <feOffset in="e" dy="-7" result="o"/>
+  <feComposite in="e" in2="o" operator="out" result="band"/>
+  <feGaussianBlur in="band" stdDeviation="3" result="bb"/>
+  <feFlood flood-color="#ffd6ea"/>
+  <feComposite in2="bb" operator="in"/>
+ </filter>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+  <feGaussianBlur stdDeviation="10"/>
+ </filter>
+ <path id="sparkP" d="M0 -30 Q2.2 -2.2 30 0 Q2.2 2.2 0 30 Q-2.2 2.2 -30 0 Q-2.2 -2.2 0 -30Z"/>
+</defs>
+<rect id="bgRect" width="1080" height="1920" fill="none"/>
+<g id="root"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const easeOut=u=>1-Math.pow(1-clamp(u),3);
+const FONTS={zen:["'Zen Maru Gothic'",900],mplus:["'M PLUS Rounded 1c'",900],mochiy:["'Mochiy Pop One'",400]};
+const fk=(location.hash.match(/font=(\w+)/)||[])[1]||'mplus';
+const [FONT,FW]=FONTS[fk];
+if(/bg/.test(location.hash))document.getElementById('bgRect').setAttribute('fill','#fdeff4');
+const root=document.getElementById('root');
+const S=360;
+const CH=[
+ {ch:'コ',x:352,y:770,rot:-5},
+ {ch:'テ',x:728,y:752,rot:5},
+ {ch:'注',x:352,y:1150,rot:-3},
+ {ch:'意',x:728,y:1168,rot:4}];
+const LAY=['shadow','outer','line','rim','body','deep','caustic','spec','gloss','strip','shine','spark'];
+const L={};for(const n of LAY)L[n]=el('g',n==='shadow'?{filter:'url(#shadow)',opacity:.5}:{},root);
+const base={'font-family':FONT,'font-weight':FW,'font-size':S,'text-anchor':'middle','dominant-baseline':'central','stroke-linejoin':'round','stroke-linecap':'round'};
+CH.forEach((c,i)=>{
+ c.g={};for(const n of LAY)c.g[n]=el('g',{},L[n]);
+ const T=(p,a)=>{const t=el('text',{...base,...a},p);t.textContent=c.ch;return t;};
+ T(c.g.shadow,{y:16,fill:'#e0559a',stroke:'#e0559a','stroke-width':S*.1});
+ T(c.g.outer,{fill:'#fff',stroke:'#fff','stroke-width':S*.115});        // 外側の白
+ T(c.g.line,{fill:'#f27fb4',stroke:'#f27fb4','stroke-width':S*.07});    // 細いピンクの線
+ T(c.g.rim,{fill:'#fff',stroke:'#fff','stroke-width':S*.032});          // 文字のすぐ外の白い縁
+ T(c.g.body,{fill:'url(#body)'});
+ T(c.g.deep,{fill:'#000',filter:'url(#innerDeep)'});
+ // 下側の照り返し + 内側の白い縁取り (文字でクリップ)
+ const cp=el('clipPath',{id:'c'+i},c.g.caustic);T(cp,{});
+ const cg=el('g',{'clip-path':`url(#c${i})`},c.g.caustic);
+ el('rect',{x:-S,y:S*.12,width:S*2,height:S*.4,fill:'url(#caustic)'},cg);
+ T(cg,{fill:'none',stroke:'#fff','stroke-width':S*.028,opacity:.85});
+ T(c.g.spec,{fill:'#000',filter:'url(#spec)'});
+ T(c.g.caustic,{fill:'#000',filter:'url(#loStrip)',opacity:.55});
+ T(c.g.strip,{fill:'#000',filter:'url(#hiStrip)',opacity:.88});
+ // 上半分のくっきりしたツヤ
+ const cp2=el('clipPath',{id:'g'+i},c.g.gloss);T(cp2,{});
+ const gg=el('g',{'clip-path':`url(#g${i})`},c.g.gloss);
+ el('path',{d:`M${-S} ${-S} L${S} ${-S} L${S} ${-S*.13} C${S*.35} ${-S*.03} ${-S*.25} ${-S*.2} ${-S} ${-S*.06}Z`,fill:'url(#gloss)',opacity:.38},gg);
+ // 流れる光
+ const cp3=el('clipPath',{id:'s'+i},c.g.shine);T(cp3,{});
+ const sg=el('g',{'clip-path':`url(#s${i})`},c.g.shine);
+ c.band=el('g',{},sg);
+ el('polygon',{points:`-36 ${-S} 36 ${-S} -24 ${S} -96 ${S}`,fill:'url(#shineG)'},c.band);
+ el('polygon',{points:`54 ${-S} 70 ${-S} 10 ${S} -6 ${S}`,fill:'#fff',opacity:.8},c.band);
+});
+// キラッ
+const SP=[[CH[0],-.36,-.36,1],[CH[1],.38,-.3,.8],[CH[3],.36,-.34,1.1],[CH[2],-.4,.3,.7],[CH[1],-.3,.36,.6]];
+const sparks=SP.map(([c,dx,dy,sc],i)=>{const g=el('g',{},L.spark);const inner=el('g',{},g);
+ el('use',{href:'#sparkP',fill:'#ffd1e6',transform:`scale(${sc*1.35})`,opacity:.8},inner);
+ el('use',{href:'#sparkP',fill:'#fff',transform:`scale(${sc})`},inner);
+ el('circle',{r:4*sc,fill:'#fff'},inner);
+ return {c,dx,dy,inner,g,ph:i*1.25};});
+
+const DUR=5;
+const fid=location.hash.match(/font=(\w+)/);
+function render(t){
+ const tl=t*2*Math.PI/2.5; // ゆらゆらは2.5秒周期 (1.0秒以降は5秒でループ可能)
+ CH.forEach((c,i)=>{
+  const u=(t-0.08-i*0.13)/0.5;
+  // ぷるんと出る (縦横のつぶれ)
+  let sx=0,sy=0,dy=0;
+  if(u>0){const e=easeOut(u);const wob=Math.sin(clamp(u)*Math.PI*2.2)*(1-clamp(u))*0.22;
+   sx=e*(1+wob); sy=e*(1-wob); dy=(1-e)*70;}
+  const bob=Math.sin(tl+i*1.1)*8, tilt=Math.sin(tl+i*1.1+0.8)*1.6;
+  const tr=`translate(${c.x} ${c.y+bob+dy}) rotate(${c.rot+tilt}) scale(${sx} ${sy})`;
+  for(const n of LAY)if(n!=='spark')c.g[n].setAttribute('transform',tr);
+  c.tr={x:c.x,y:c.y+bob+dy,rot:c.rot+tilt,s:sx};
+  // 光の帯: 1.2秒から2.5秒ごとに左上→右下
+  const k=((t-1.2)%2.5+2.5)%2.5, sw=t<1.2?-1:k/0.75;
+  const gx=-420+sw*1300-(c.x-352)-(c.y-770)*0.45;
+  c.band.setAttribute('transform',`translate(${gx} 0)`);
+  c.band.setAttribute('opacity',sw>=0&&sw<=1.05?1:0);
+ });
+ sparks.forEach(s=>{const c=s.c;
+  const a=c.tr.rot*Math.PI/180, lx=s.dx*S, ly=s.dy*S;
+  const x=c.tr.x+lx*Math.cos(a)-ly*Math.sin(a), y=c.tr.y+lx*Math.sin(a)+ly*Math.cos(a);
+  const tw=t<0.9?0:Math.pow(Math.max(0,Math.sin(tl*.5*2+s.ph)),4);
+  s.g.setAttribute('transform',`translate(${x} ${y})`);
+  s.inner.setAttribute('transform',`scale(${tw}) rotate(${t*45})`);
+ });
+}
+window.render=render;
+const m=location.hash.match(/t=([\d.]+)/);
+document.fonts.ready.then(()=>render(m?parseFloat(m[1]):2.5));
+</script></body></html>
