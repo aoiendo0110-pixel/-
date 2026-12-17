@@ -9,7 +9,7 @@
 </style>
 </head>
 <body>
-<!-- 牧場×クローバー×羊×わんこのパノラマ背景 (3840x1080 = 32:9, 12秒) / ピンクメイン・イエロー&黄緑サブ / 継ぎ目なくループ / #t=秒 で静止表示 -->
+<!-- 牧場×クローバー×お花のパノラマ背景 (3840x1080 = 32:9, 12秒) / ピンクメイン・イエロー&黄緑サブ / 継ぎ目なくループ / #t=秒 で静止表示 -->
 <div id="root"></div>
 <script>
 const W = 3840, H = 1080, T = 12;
@@ -68,56 +68,21 @@ function daisy(sc = 1, petal = '#fff', mid = C.yellowDeep, line = C.light) {
   for (let k = 0; k < 8; k++) s += `<ellipse cx="0" cy="${-11 * sc}" rx="${4.6 * sc}" ry="${9 * sc}" fill="${petal}" stroke="${line}" stroke-width="1.2" transform="rotate(${k * 45})"/>`;
   return s + `<circle r="${6 * sc}" fill="${mid}" stroke="${C.yellowLine}" stroke-width="1.2"/>`;
 }
-// ふわふわ羊 (オリジナル)
-function sheep(sc = 1) {
-  return build(g => {
-    const s = v => f(v * sc), wool = '#fffdfb', line = '#f2bfd3';
-    [[-24, 30], [-8, 34], [14, 34], [30, 30]].forEach(([x, y]) => el('rect', { x: s(x - 6), y: s(y), width: s(12), height: s(22), rx: s(6), fill: '#f7d9e4', stroke: line, 'stroke-width': 2.5 }, g));
-    const puffs = []; for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; puffs.push([46 * Math.cos(a), 30 * Math.sin(a), i % 2 ? 19 : 22]); }
-    puffs.forEach(([x, y, r]) => el('circle', { cx: s(x), cy: s(y), r: f(r * sc + 3), fill: line }, g));
-    el('ellipse', { rx: f(50 * sc + 3), ry: f(34 * sc + 3), fill: line }, g);
-    puffs.forEach(([x, y, r]) => el('circle', { cx: s(x), cy: s(y), r: s(r), fill: wool }, g));
-    el('ellipse', { rx: s(50), ry: s(34), fill: wool }, g);
-    [[-10, -8], [14, 6], [28, -14], [-26, 14]].forEach(([x, y]) => el('path', { d: `M${s(x - 6)} ${s(y)} q${s(6)} ${s(-7)} ${s(12)} 0`, stroke: '#f6dbe6', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, g));
-    const hx = -46 * sc, hy = -10 * sc;
-    el('ellipse', { cx: f(hx - 18 * sc), cy: f(hy - 4 * sc), rx: s(12), ry: s(6), fill: '#ffd7e3', stroke: line, 'stroke-width': 2.5, transform: `rotate(-25 ${f(hx - 18 * sc)} ${f(hy - 4 * sc)})` }, g);
-    el('ellipse', { cx: f(hx + 18 * sc), cy: f(hy - 6 * sc), rx: s(12), ry: s(6), fill: '#ffd7e3', stroke: line, 'stroke-width': 2.5, transform: `rotate(25 ${f(hx + 18 * sc)} ${f(hy - 6 * sc)})` }, g);
-    el('ellipse', { cx: f(hx), cy: f(hy), rx: s(20), ry: s(22), fill: '#fff0ea', stroke: line, 'stroke-width': 2.5 }, g);
-    [[-9, -20], [0, -24], [9, -20]].forEach(([x, y]) => el('circle', { cx: f(hx + x * sc), cy: f(hy + y * sc), r: s(8), fill: wool, stroke: line, 'stroke-width': 2 }, g));
-    el('circle', { cx: f(hx - 7 * sc), cy: f(hy + 2 * sc), r: s(2.6), fill: '#6b4a55' }, g); el('circle', { cx: f(hx + 7 * sc), cy: f(hy + 2 * sc), r: s(2.6), fill: '#6b4a55' }, g);
-    el('ellipse', { cx: f(hx - 12 * sc), cy: f(hy + 10 * sc), rx: s(4.5), ry: s(2.6), fill: '#ffb3cf' }, g); el('ellipse', { cx: f(hx + 12 * sc), cy: f(hy + 10 * sc), rx: s(4.5), ry: s(2.6), fill: '#ffb3cf' }, g);
-    el('path', { d: `M${f(hx - 3 * sc)} ${f(hy + 11 * sc)} q${s(3)} ${s(3)} ${s(6)} 0`, stroke: '#c98aa2', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, g);
-    el('path', { d: `M${f(hx - 6 * sc)} ${f(hy + 24 * sc)} l${s(-12)} ${s(-6)} l0 ${s(12)}Z M${f(hx + 6 * sc)} ${f(hy + 24 * sc)} l${s(12)} ${s(-6)} l0 ${s(12)}Z`, fill: C.pink, stroke: C.pinkLine, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
-    el('circle', { cx: f(hx), cy: f(hy + 28 * sc), r: s(6), fill: C.yellow, stroke: C.yellowLine, 'stroke-width': 2 }, g);
-    el('circle', { cx: s(52), cy: s(-6), r: s(9), fill: wool, stroke: line, 'stroke-width': 2.5 }, g);
-  });
+// チューリップの花束
+function tulip(fill, line) {
+  return `<path d="M0 6 C -16 2 -18 -22 -13 -34 L -6 -24 L 0 -38 L 6 -24 L 13 -34 C 18 -22 16 2 0 6 Z" fill="${fill}" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-7 -14 C -8 -20 -7 -24 -5 -27" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>`;
 }
-// 白い子犬 (オリジナル)
-function puppy(sc = 1) {
-  return build(g => {
-    const s = v => f(v * sc), fur = '#fdfdff', line = '#d8c6d2', ear = '#f6e3c9';
-    el('path', { d: `M${s(26)} ${s(34)} q${s(26)} ${s(-6)} ${s(22)} ${s(-30)}`, stroke: line, 'stroke-width': f(12 * sc + 4), fill: 'none', 'stroke-linecap': 'round', class: 'tail' }, g);
-    el('path', { d: `M${s(26)} ${s(34)} q${s(26)} ${s(-6)} ${s(22)} ${s(-30)}`, stroke: fur, 'stroke-width': s(12), fill: 'none', 'stroke-linecap': 'round' }, g);
-    el('ellipse', { cx: 0, cy: s(36), rx: s(34), ry: s(30), fill: fur, stroke: line, 'stroke-width': 2.5 }, g);
-    el('ellipse', { cx: s(-14), cy: s(62), rx: s(11), ry: s(7), fill: fur, stroke: line, 'stroke-width': 2.5 }, g);
-    el('ellipse', { cx: s(14), cy: s(62), rx: s(11), ry: s(7), fill: fur, stroke: line, 'stroke-width': 2.5 }, g);
-    el('path', { d: `M${s(-24)} ${s(12)} Q0 ${s(24)} ${s(24)} ${s(12)}`, stroke: C.limeLine, 'stroke-width': f(9 * sc + 2), fill: 'none', 'stroke-linecap': 'round' }, g);
-    el('path', { d: `M${s(-24)} ${s(12)} Q0 ${s(24)} ${s(24)} ${s(12)}`, stroke: C.lime, 'stroke-width': f(9 * sc - 2), fill: 'none', 'stroke-linecap': 'round' }, g);
-    el('path', { d: heartD, fill: C.yellow, stroke: C.yellowLine, 'stroke-width': 2, transform: `translate(0 ${s(26)}) scale(${f(.4 * sc)})` }, g);
-    el('ellipse', { cx: s(-32), cy: s(-10), rx: s(12), ry: s(24), fill: ear, stroke: line, 'stroke-width': 2.5, transform: `rotate(18 ${s(-32)} ${s(-10)})` }, g);
-    el('ellipse', { cx: s(32), cy: s(-10), rx: s(12), ry: s(24), fill: ear, stroke: line, 'stroke-width': 2.5, transform: `rotate(-18 ${s(32)} ${s(-10)})` }, g);
-    el('ellipse', { cx: 0, cy: s(-20), rx: s(36), ry: s(32), fill: fur, stroke: line, 'stroke-width': 2.5 }, g);
-    el('ellipse', { cx: s(12), cy: s(-26), rx: s(12), ry: s(10), fill: '#fbeedd' }, g);
-    el('circle', { cx: s(-12), cy: s(-22), r: s(3.6), fill: '#4f4250' }, g); el('circle', { cx: s(12), cy: s(-22), r: s(3.6), fill: '#4f4250' }, g);
-    el('circle', { cx: s(-11), cy: s(-23.5), r: s(1.2), fill: '#fff' }, g); el('circle', { cx: s(13), cy: s(-23.5), r: s(1.2), fill: '#fff' }, g);
-    el('ellipse', { cx: 0, cy: s(-11), rx: s(5), ry: s(3.6), fill: '#4f4250' }, g);
-    el('path', { d: `M${s(-6)} ${s(-5)} q${s(3)} ${s(4)} ${s(6)} 0 q${s(3)} ${s(4)} ${s(6)} 0`, stroke: '#a8899a', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, g);
-    el('ellipse', { cx: s(-20), cy: s(-10), rx: s(6), ry: s(3.4), fill: '#ffc4da' }, g); el('ellipse', { cx: s(20), cy: s(-10), rx: s(6), ry: s(3.4), fill: '#ffc4da' }, g);
-    g.push(`<g transform="translate(${s(-28)} ${s(-42)}) rotate(-20)">`);
-    el('path', { d: `M0 0 l${s(-12)} ${s(-7)} l0 ${s(14)}Z M0 0 l${s(12)} ${s(-7)} l0 ${s(14)}Z`, fill: C.pink, stroke: C.pinkLine, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
-    el('circle', { r: s(3.5), fill: C.pinkDeep }, g);
-    g.push('</g>');
-  });
+function bouquet(sc = 1) {
+  const heads = [[-34, -66, -22, C.yellow, C.yellowLine], [34, -66, 22, C.yellow, C.yellowLine], [-16, -92, -8, C.pink, C.pinkLine], [16, -92, 8, C.pink, C.pinkLine], [0, -108, 0, '#fff', C.pinkLine]];
+  let s = `<g transform="scale(${sc})">`;
+  s += `<path d="M0 40 C -30 10 -50 -10 -46 -30 C -20 -24 -6 0 0 40 Z" fill="${C.lime}" stroke="${C.limeLine}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s += `<path d="M0 40 C 30 10 50 -10 46 -30 C 20 -24 6 0 0 40 Z" fill="${C.lime}" stroke="${C.limeLine}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for (const [x, y] of heads) s += `<path d="M0 50 Q ${x * .3} ${(y + 50) / 2} ${x} ${y}" fill="none" stroke="${C.limeLine}" stroke-width="4" stroke-linecap="round"/>`;
+  for (const [x, y, r, fc, lc] of heads) s += `<g transform="translate(${x},${y}) rotate(${r})">${tulip(fc, lc)}</g>`;
+  s += `<g transform="translate(-44,-20)">${flower(1, '#fff', C.yellowDeep)}</g><g transform="translate(44,-20)">${flower(1, '#fff', C.yellowDeep)}</g>`;
+  s += `<g transform="translate(0,30) scale(.75)">${bow()}</g>`;
+  return s + `</g>`;
 }
 // ピンクの納屋
 function barn(sc = 1) {
@@ -259,13 +224,14 @@ vig += `<g transform="translate(0,-55)">`;
 vig += `<path d="M-270 70 Q-170 -20 -40 40 Q80 -30 270 30 L270 330 L-270 330 Z" fill="${C.lime}"/>`;
 vig += `<path d="M-270 70 Q-170 -20 -40 40 Q80 -30 270 30" fill="none" stroke="${C.limeLine}" stroke-width="3"/>`;
 vig += `<g transform="translate(120,40)">${barn(1)}</g>`;
-vig += `<g transform="translate(-150,30) scale(.42)">${sheep(1)}</g>`;
+vig += `<g transform="translate(-150,30) scale(.5)">${clover(3)}</g>`;
+vig += `<g transform="translate(-210,48) scale(.45)">${tulip(C.yellow, C.yellowLine)}</g><g transform="translate(-60,40) scale(.45)">${tulip(C.pink, C.pinkLine)}</g>`;
 vig += `<path d="M-270 150 Q0 80 270 150 L270 330 L-270 330 Z" fill="#e1f3b0"/>`;
 vig += `<path d="M-270 150 Q0 80 270 150" fill="none" stroke="${C.limeDeep}" stroke-width="3"/>`;
 vig += `<g transform="translate(0,-14)">${picketFence(-270, 270, 120, 168, 38)}</g>`;
 for (let i = 0; i < 14; i++) vig += `<g transform="translate(${-230 + i * 36},${190 + (i % 2) * 22})">${i % 3 ? flower(.9, i % 2 ? C.yellow : C.pink, i % 2 ? C.yellowLine : C.pinkLine) : clover(.8)}</g>`;
-vig += `<g id="vSheep" data-x="-80" data-y="170"><g transform="scale(-1,1) scale(.95)">${sheep(1)}</g></g>`;
-vig += `<g id="vDog" data-x="110" data-y="140">${puppy(.9)}</g>`;
+vig += `<g id="vSheep" data-x="-110" data-y="175">${bouquet(.85)}</g>`;
+vig += `<g id="vDog" data-x="100" data-y="130"><path d="M0 0 Q-6 30 4 60" stroke="${C.limeLine}" stroke-width="7" fill="none" stroke-linecap="round"/>${clover(3.2, C.lime, C.limeLine, false, 2)}<g transform="translate(0,2) scale(.5)">${bow()}</g></g>`;
 vig += `</g>`;
 svg += `<g id="bigFrame" transform="translate(${MX},${MY})">
   <circle id="halo" r="${MR * 1.9}" fill="url(#glow)"/>
@@ -278,11 +244,11 @@ svg += `<g id="bigFrame" transform="translate(${MX},${MY})">
   <g transform="translate(-170,-170) rotate(-20)"><g id="bigClover"><g transform="scale(2.2)">${clover(1.6)}</g></g></g>
 </g>`;
 // 左右の小さな額 (羊 / わんこ)
-const sideFrames = [[760, 340, 120, 'sheep'], [3080, 340, 120, 'dog']];
+const sideFrames = [[760, 340, 120, 'sheep'], [3080, 340, 120, 'dog']]; // sheep=花束 / dog=四つ葉
 sideFrames.forEach(([x, y, r, who], i) => {
   const inner = who === 'sheep'
-    ? `<circle r="${r}" fill="url(#ginghamL)"/><g transform="translate(8,18)"><g class="sideAnim">${sheep(1.25)}</g></g>`
-    : `<circle r="${r}" fill="url(#ginghamP)"/><g transform="translate(0,-10)"><g class="sideAnim">${puppy(1.25)}</g></g>`;
+    ? `<circle r="${r}" fill="url(#ginghamL)"/><g transform="translate(0,40)"><g class="sideAnim">${bouquet(1.2)}</g></g>`
+    : `<circle r="${r}" fill="url(#ginghamP)"/><g transform="translate(0,0)"><g class="sideAnim">${clover(5.2, C.lime, C.limeLine, false, 2.5)}<g transform="scale(.8)">${bow(C.yellow, C.yellowLine)}</g></g></g>`;
   svg += `<g class="sm" data-x="${x}" data-y="${y}" data-k="${i}"><circle r="${r * 1.7}" fill="url(#glow)"/>
     ${scallopRing(r + 26, r + 26, 22, 14, '#fff')}
     <circle r="${r + 4}" fill="${who === 'sheep' ? C.limeDeep : C.pinkDeep}"/>
@@ -293,7 +259,7 @@ sideFrames.forEach(([x, y, r, who], i) => {
 
 // --- 浮かぶハート・クローバー・お花・メッセージハート ---
 const floaters = [];
-const words = ['LUCKY', 'FARM', '♡', 'WOOF', 'BAA', 'LOVE'];
+const words = ['LUCKY', 'FARM', '♡', 'BLOOM', 'HAPPY', 'LOVE'];
 svg += `<g id="floaters">`;
 for (let i = 0; i < 34; i++) {
   const ci = i % 3;
@@ -318,7 +284,7 @@ function cameo(cx, who) {
     ${scallopRing(120, 140, 26, 15, '#fff')}
     <ellipse rx="104" ry="124" fill="url(#${who === 'sheep' ? 'ginghamL' : 'ginghamP'})" stroke="${who === 'sheep' ? C.limeLine : C.pinkLine}" stroke-width="4"/>
     <ellipse rx="92" ry="112" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
-    ${who === 'sheep' ? `<g transform="translate(6,22)">${sheep(.95)}</g>` : `<g transform="translate(0,-6)">${puppy(1)}</g>`}
+    ${who === 'sheep' ? `<g transform="translate(0,40)">${bouquet(.95)}</g>` : `<g>${clover(4.2, C.lime, C.limeLine, false, 2)}<g transform="scale(.6)">${bow()}</g></g>`}
     <g transform="translate(-58,-80)">${clover(1.1)}</g>
     <g transform="translate(62,82)">${flower(1.1, C.pink, C.pinkLine)}</g>
     <g transform="translate(0,-150)"><g transform="scale(1.4)">${who === 'sheep' ? bow() : bow(C.lime, C.limeLine)}</g></g>
@@ -348,7 +314,7 @@ function bandTile() {
   for (const cx of [0, BT / 2]) {
     s += `<g transform="translate(${cx},${BY + 20})">
       <g transform="scale(2.2)"><path d="${HEART}" fill="#fff" stroke="${C.pink}" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/></g>
-      <g transform="scale(3.4)">${clover(1, C.lime, C.limeLine, false, 1)}</g>
+      <g transform="scale(2.6)">${daisy(1, C.pink, C.yellowDeep, C.pinkLine)}</g>
       <g transform="translate(0,-4) scale(.5)">${bow()}</g>
     </g>`;
     s += `<g transform="translate(${cx + 200},${BY + 130}) scale(.8)">${daisy(1.3)}</g>`;
