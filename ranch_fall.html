@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Ranch Fall</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #f3d3df; }
+  html.bb, body.bb { background: #0000ff; }
+  html.alpha, body.alpha { background: transparent; }
+  svg { display: block; width: 100vw; height: auto; }
+</style>
+</head>
+<body>
+<!-- 四つ葉×お花×チューリップ×ハート×リボンが上から降りそそぐ素材 (1920x1080, 20秒ループ, 全部不透明)。#bb でブルーバック、#alpha で透過、#t=秒 で静止 -->
+<div id="root"></div>
+<script>
+const W = 1920, H = 1080, T = 20, TAU = Math.PI * 2;
+const hp = new URLSearchParams(location.hash.slice(1));
+for (const k of ['bb', 'alpha']) if (hp.has(k)) { document.documentElement.classList.add(k); document.body.classList.add(k); }
+const f = n => (+n).toFixed(2);
+let seed = 2020;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const C = {
+  pink: '#f7a8c4', pinkLine: '#df7299', lime: '#cde98a', limeLine: '#8cbf3f', limeDeep: '#aed65c', yellow: '#fff1a6', yellowLine: '#eec55a', yellowDeep: '#ffe27a',
+};
+
+// ---- 穴・部品 ----
+const heartD = 'M0 12 C-26 -8 -13 -30 0 -14 C13 -30 26 -8 0 12Z';
+const HEART = 'M0,-22 C -10,-42 -45,-37 -45,-12 C -45,8 -20,23 0,38 C 20,23 45,8 45,-12 C 45,-37 10,-42 0,-22 Z';
+function bow(fill, line) {
+  const loopL = 'M0,0 C -12,-22 -48,-26 -46,0 C -48,22 -12,20 0,0 Z';
+  const tailL = 'M-4,4 C -10,16 -16,28 -22,38 L -12,34 L -8,44 C -4,30 -1,16 3,5 Z';
+  let s = `<g stroke="${line}" stroke-width="2.5" stroke-linejoin="round">`;
+  s += `<path d="${tailL}" fill="${fill}"/><path d="${tailL}" fill="${fill}" transform="scale(-1,1)"/>`;
+  s += `<path d="${loopL}" fill="${fill}"/><path d="${loopL}" fill="${fill}" transform="scale(-1,1)"/>`;
+  s += `<path d="M-8,-7 C -18,-11 -30,-8 -35,0 M8,-7 C 18,-11 30,-8 35,0" fill="none" stroke-width="1.6"/>`;
+  s += `<ellipse cx="0" cy="0" rx="8.5" ry="10" fill="${fill}"/></g>`;
+  for (const [x, y] of [[-30, -6], [-20, 6], [-36, 8], [-24, -14], [30, -6], [20, 6], [36, 8], [24, -14], [-13, 26], [13, 26]])
+    s += `<circle cx="${x}" cy="${y}" r="2.3" fill="#fff"/>`;
+  return s + `<ellipse cx="-2.5" cy="-4" rx="2.5" ry="3.2" fill="#fff"/>`;
+}
+function clover(sc, fill, line) {
+  let s = `<path d="M0 0 Q${5 * sc} ${14 * sc} ${12 * sc} ${22 * sc}" stroke="${line}" stroke-width="${3 * sc}" fill="none" stroke-linecap="round"/>`;
+  for (const a of [45, 135, 225, 315]) s += `<path d="${heartD}" fill="${fill}" stroke="${line}" stroke-width="1.6" transform="rotate(${a}) translate(0 ${-8 * sc}) scale(${.62 * sc})"/>`;
+  for (const a of [45, 135, 225, 315]) s += `<path d="M0 ${-6 * sc} L0 ${-14 * sc}" stroke="#fff" stroke-width="${1.2 * sc}" stroke-linecap="round" transform="rotate(${a})"/>`;
+  return s + `<circle r="${3 * sc}" fill="#fff6b0"/>`;
+}
+function flower(sc, fill, mid) {
+  let s = '';
+  for (let k = 0; k < 5; k++) { const a = k / 5 * TAU - Math.PI / 2; s += `<circle cx="${f(8 * sc * Math.cos(a))}" cy="${f(8 * sc * Math.sin(a))}" r="${6.5 * sc}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`; }
+  return s + `<circle r="${4 * sc}" fill="${mid}"/><circle cx="${-1.2 * sc}" cy="${-1.2 * sc}" r="${1.3 * sc}" fill="#fff"/>`;
+}
+function daisy(sc) {
+  let s = '';
+  for (let k = 0; k < 8; k++) s += `<ellipse cx="0" cy="${-11 * sc}" rx="${4.6 * sc}" ry="${9 * sc}" fill="#fff" stroke="#fcd3e1" stroke-width="1.2" transform="rotate(${k * 45})"/>`;
+  return s + `<circle r="${6 * sc}" fill="${C.yellowDeep}" stroke="${C.yellowLine}" stroke-width="1.2"/>`;
+}
+function tulip(fill, line) {
+  return `<path d="M0 6 C -16 2 -18 -22 -13 -34 L -6 -24 L 0 -38 L 6 -24 L 13 -34 C 18 -22 16 2 0 6 Z" fill="${fill}" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-7 -14 C -8 -20 -7 -24 -5 -27" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0 6 Q -2 24 2 40" fill="none" stroke="${C.limeLine}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M1 30 C 10 18 20 16 24 18 C 20 28 10 32 1 30 Z" fill="${C.lime}" stroke="${C.limeLine}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+const WORDS = ['LUCKY', 'LOVE', 'BLOOM', 'HAPPY', 'FARM', '♡'];
+const wordHeart = (fill, line, w, txt) => `<g transform="scale(1.5)"><path d="${HEART}" fill="${fill}" stroke="#fff" stroke-width="5"/><path d="${HEART}" fill="none" stroke="${line}" stroke-width="1.5"/></g>
+  <text x="0" y="0" font-family="'M PLUS Rounded 1c', 'Arial Rounded MT Bold', sans-serif" font-weight="900" font-size="20" fill="${txt}" text-anchor="middle" dominant-baseline="central">${w}</text>`;
+const heart = (fill, line) => `<path d="${HEART}" fill="${fill}" stroke="${line}" stroke-width="3" stroke-linejoin="round"/><path d="M-30,-18 C -30,-26 -24,-30 -18,-28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+
+// ---- 降らせる ----
+const extras = [
+  () => `<g transform="scale(3)">${clover(1, C.lime, C.limeLine)}</g>`,
+  () => heart(C.pink, C.pinkLine),
+  () => `<g transform="scale(2.6)">${daisy(1)}</g>`,
+  () => `<g transform="scale(1.3)">${bow(C.pink, C.pinkLine)}</g>`,
+  () => `<g transform="scale(2.6)">${flower(1.3, C.yellow, C.yellowLine)}</g>`,
+  () => `<g transform="scale(1.6)">${tulip(C.pink, C.pinkLine)}</g>`,
+  () => heart(C.lime, C.limeLine),
+  () => `<g transform="scale(3)">${clover(1, C.limeDeep, C.limeLine)}</g>`,
+  () => `<g transform="scale(2.6)">${flower(1.3, C.pink, C.pinkLine)}</g>`,
+  () => `<g transform="scale(1.3)">${bow(C.yellow, C.yellowLine)}</g>`,
+  () => heart(C.yellow, C.yellowLine),
+  () => `<g transform="scale(1.6)">${tulip(C.yellow, C.yellowLine)}</g>`,
+  () => `<g transform="scale(1.3)">${bow(C.lime, C.limeLine)}</g>`,
+  () => `<g transform="scale(2.6)">${flower(1.3, '#fff', C.pinkLine)}</g>`,
+];
+let wi = 0;
+const N = 64, items = [];
+let body = '';
+for (let i = 0; i < N; i++) {
+  const word = i % 6 === 2;
+  const layer = i % 3;                        // 0=奥 1=中 2=手前
+  const it = {
+    x: (i + .5) / N * W + (rnd() - .5) * 60,
+    ph: rnd(), cyc: [1, 2, 2][layer] + (rnd() < .3 ? 1 : 0),
+    s: [.5, .7, .95][layer] * (.85 + rnd() * .3),
+    amp: 30 + rnd() * 60, sw: 1 + Math.floor(rnd() * 3),
+    spin: (rnd() < .5 ? -1 : 1) * (1 + Math.floor(rnd() * 2)), flip: 1 + Math.floor(rnd() * 3), fph: rnd(),
+  };
+  items.push(it);
+  const ci = wi % 3;
+  const inner = word ? wordHeart([C.pink, C.yellow, C.lime][ci], [C.pinkLine, C.yellowLine, C.limeLine][ci], WORDS[wi++ % WORDS.length], ci === 0 ? '#fff' : C.pinkLine) : extras[(i * 5) % extras.length]();
+  body += `<g class="fl" data-l="${layer}" data-w="${word ? 1 : 0}"><g class="flip">${inner}</g></g>`;
+}
+// 奥 → 手前の順に並べる
+const order = items.map((_, i) => i).sort((a, b) => items[a].s - items[b].s);
+document.getElementById('root').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g id="fall">${body}</g></svg>`;
+const els = [...document.querySelectorAll('.fl')];
+const fall = document.getElementById('fall');
+order.forEach(i => fall.appendChild(els[i]));
+
+function renderAt(t) {
+  const p = ((t % T) + T) % T / T;
+  els.forEach((el, n) => {
+    const d = items[n], q = (d.cyc * p + d.ph) % 1;
+    const y = -170 + q * (H + 340);
+    const x = d.x + d.amp * Math.sin(TAU * (d.sw * p + d.ph));
+    const rot = 360 * d.spin * p + 18 * Math.sin(TAU * (2 * d.sw * p + d.ph));
+    el.setAttribute('transform', `translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(d.s)})`);
+    const fx = Math.cos(TAU * (d.flip * p + d.fph));
+    const sx = (el.dataset.w === '1' ? 1 : Math.sign(fx || 1)) * (.35 + .65 * Math.abs(fx));
+    el.firstChild.setAttribute('transform', `scale(${f(sx)},1)`);
+  });
+}
+window.T = T;
+window.renderAt = renderAt;
+const m = location.hash.match(/t=([\d.]+)/);
+if (m) renderAt(+m[1]);
+else { const t0 = performance.now(); const loop = now => { renderAt((now - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
+</body>
+</html>
