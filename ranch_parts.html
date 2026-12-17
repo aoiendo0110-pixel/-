@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Lucky Ranch Parts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #f3d3df; }
+  html.bb, body.bb { background: #0000ff; }
+  svg { display: block; width: 100vw; height: auto; }
+</style>
+</head>
+<body>
+<!--
+  牧場×クローバー×お花の汎用素材集 (1920x1080)。#part=名前 で切りかえ、#bb でブルーバック、#t=秒 で静止表示。
+  キーイングしやすいように、半透明の光・影・フェードは使わず全部不透明で描いてます。
+    frame … 画面のふち飾り (上フリル+黄緑リボン / 下の柵とお花畑 / 四隅の四つ葉・花束) 6秒ループ
+    fall  … ハート・四つ葉・お花・チューリップがふわふわ降る 6秒ループ
+    kira  … キラキラと小花のまたたき 4秒ループ
+    badge … 牧場の景色入りレース額 (キャラの後ろや見出しに) 6秒ループ
+    wipe  … フリルのカーテンで画面を覆って開くトランジション 1.6秒
+    plate … 名前・テロップ用のプレート (ぽんっと出て、ゆらゆら) 4秒
+-->
+<div id="root"></div>
+<script>
+const W = 1920, H = 1080, TAU = Math.PI * 2;
+const hp = new URLSearchParams(location.hash.slice(1));
+const PART = hp.get('part') || 'frame';
+if (hp.has('bb')) { document.documentElement.classList.add('bb'); document.body.classList.add('bb'); }
+const C = {
+  pink: '#f7a8c4', pinkDeep: '#ee88ab', pinkLine: '#df7299', light: '#fcd3e1', pale: '#fff2f7',
+  lime: '#cde98a', limeDeep: '#aed65c', limeLine: '#8cbf3f', limePale: '#eaf6c9',
+  yellow: '#fff1a6', yellowDeep: '#ffe27a', yellowLine: '#eec55a',
+};
+let seed = 777;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const f = n => (+n).toFixed(2);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOutBack = x => { const c = 2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+// ---------- 部品 (すべて不透明) ----------
+const HEART = 'M0,-22 C -10,-42 -45,-37 -45,-12 C -45,8 -20,23 0,38 C 20,23 45,8 45,-12 C 45,-37 10,-42 0,-22 Z';
+const heartD = 'M0 12 C-26 -8 -13 -30 0 -14 C13 -30 26 -8 0 12Z';
+const heart = (fill, stroke, sw = 3) =>
+  `<path d="${HEART}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+   <path d="M-30,-18 C -30,-26 -24,-30 -18,-28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+const sparkle = (fill, s = 1) =>
+  `<path d="M0,${-24 * s} C ${3 * s},${-5 * s} ${5 * s},${-3 * s} ${24 * s},0 C ${5 * s},${3 * s} ${3 * s},${5 * s} 0,${24 * s} C ${-3 * s},${5 * s} ${-5 * s},${3 * s} ${-24 * s},0 C ${-5 * s},${-3 * s} ${-3 * s},${-5 * s} 0,${-24 * s} Z" fill="${fill}"/>`;
+function bow(fill = C.pink, line = C.pinkLine, dot = '#fff') {
+  const loopL = 'M0,0 C -12,-22 -48,-26 -46,0 C -48,22 -12,20 0,0 Z';
+  const tailL = 'M-4,4 C -10,16 -16,28 -22,38 L -12,34 L -8,44 C -4,30 -1,16 3,5 Z';
+  let s = `<g stroke="${line}" stroke-width="2.5" stroke-linejoin="round">`;
+  s += `<path d="${tailL}" fill="${fill}"/><path d="${tailL}" fill="${fill}" transform="scale(-1,1)"/>`;
+  s += `<path d="${loopL}" fill="${fill}"/><path d="${loopL}" fill="${fill}" transform="scale(-1,1)"/>`;
+  s += `<path d="M-8,-7 C -18,-11 -30,-8 -35,0 M8,-7 C 18,-11 30,-8 35,0" fill="none" stroke-width="1.6"/>`;
+  s += `<ellipse cx="0" cy="0" rx="8.5" ry="10" fill="${fill}"/></g>`;
+  for (const [x, y] of [[-30, -6], [-20, 6], [-36, 8], [-24, -14], [30, -6], [20, 6], [36, 8], [24, -14], [-13, 26], [13, 26]])
+    s += `<circle cx="${x}" cy="${y}" r="2.3" fill="${dot}"/>`;
+  return s + `<ellipse cx="-2.5" cy="-4" rx="2.5" ry="3.2" fill="#fff"/>`;
+}
+function clover(sc = 1, fill = C.lime, line = C.limeLine, stem = true, sw = 1.6) {
+  let s = '';
+  if (stem) s += `<path d="M0 0 Q${5 * sc} ${14 * sc} ${12 * sc} ${22 * sc}" stroke="${line}" stroke-width="${3 * sc}" fill="none" stroke-linecap="round"/>`;
+  for (const a of [45, 135, 225, 315])
+    s += `<path d="${heartD}" fill="${fill}" stroke="${line}" stroke-width="${sw}" transform="rotate(${a}) translate(0 ${-8 * sc}) scale(${.62 * sc})"/>`;
+  for (const a of [45, 135, 225, 315])
+    s += `<path d="M0 ${-6 * sc} L0 ${-14 * sc}" stroke="#fff" stroke-width="${1.2 * sc}" stroke-linecap="round" transform="rotate(${a})"/>`;
+  return s + `<circle r="${3 * sc}" fill="#fff6b0"/>`;
+}
+function flower(sc = 1, fill = C.yellow, mid = C.yellowLine) {
+  let s = '';
+  for (let k = 0; k < 5; k++) { const a = k / 5 * TAU - Math.PI / 2; s += `<circle cx="${f(8 * sc * Math.cos(a))}" cy="${f(8 * sc * Math.sin(a))}" r="${6.5 * sc}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`; }
+  return s + `<circle r="${4 * sc}" fill="${mid}"/><circle cx="${-1.2 * sc}" cy="${-1.2 * sc}" r="${1.3 * sc}" fill="#fff"/>`;
+}
+function daisy(sc = 1, petal = '#fff', mid = C.yellowDeep, line = C.light) {
+  let s = '';
+  for (let k = 0; k < 8; k++) s += `<ellipse cx="0" cy="${-11 * sc}" rx="${4.6 * sc}" ry="${9 * sc}" fill="${petal}" stroke="${line}" stroke-width="1.2" transform="rotate(${k * 45})"/>`;
+  return s + `<circle r="${6 * sc}" fill="${mid}" stroke="${C.yellowLine}" stroke-width="1.2"/>`;
+}
+function tulip(fill, line) {
+  return `<path d="M0 6 C -16 2 -18 -22 -13 -34 L -6 -24 L 0 -38 L 6 -24 L 13 -34 C 18 -22 16 2 0 6 Z" fill="${fill}" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-7 -14 C -8 -20 -7 -24 -5 -27" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+}
+function bouquet(sc = 1) {
+  const heads = [[-34, -66, -22, C.yellow, C.yellowLine], [34, -66, 22, C.yellow, C.yellowLine], [-16, -92, -8, C.pink, C.pinkLine], [16, -92, 8, C.pink, C.pinkLine], [0, -108, 0, '#fff', C.pinkLine]];
+  let s = `<g transform="scale(${sc})">`;
+  s += `<path d="M0 40 C -30 10 -50 -10 -46 -30 C -20 -24 -6 0 0 40 Z" fill="${C.lime}" stroke="${C.limeLine}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s += `<path d="M0 40 C 30 10 50 -10 46 -30 C 20 -24 6 0 0 40 Z" fill="${C.lime}" stroke="${C.limeLine}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for (const [x, y] of heads) s += `<path d="M0 50 Q ${x * .3} ${(y + 50) / 2} ${x} ${y}" fill="none" stroke="${C.limeLine}" stroke-width="4" stroke-linecap="round"/>`;
+  for (const [x, y, r, fc, lc] of heads) s += `<g transform="translate(${x},${y}) rotate(${r})">${tulip(fc, lc)}</g>`;
+  s += `<g transform="translate(-44,-20)">${flower(1, '#fff', C.yellowDeep)}</g><g transform="translate(44,-20)">${flower(1, '#fff', C.yellowDeep)}</g>`;
+  s += `<g transform="translate(0,30) scale(.75)">${bow()}</g>`;
+  return s + `</g>`;
+}
+function barn(sc = 1) {
+  const s = v => f(v * sc);
+  return `<path d="M${s(-50)} 0 L${s(-50)} ${s(-48)} L0 ${s(-84)} L${s(50)} ${s(-48)} L${s(50)} 0 Z" fill="${C.pink}" stroke="${C.pinkLine}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M${s(-60)} ${s(-44)} L0 ${s(-92)} L${s(60)} ${s(-44)}" fill="none" stroke="#fff" stroke-width="${s(9)}" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M${s(-60)} ${s(-44)} L0 ${s(-92)} L${s(60)} ${s(-44)}" fill="none" stroke="${C.pinkLine}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 ${s(-5)})"/>
+    <rect x="${s(-20)}" y="${s(-36)}" width="${s(40)}" height="${s(36)}" fill="#fff" stroke="${C.pinkLine}" stroke-width="2"/>
+    <path d="M${s(-20)} ${s(-36)} L${s(20)} 0 M${s(20)} ${s(-36)} L${s(-20)} 0" stroke="${C.pinkLine}" stroke-width="2"/>
+    <circle cy="${s(-60)}" r="${s(10)}" fill="#fff" stroke="${C.pinkLine}" stroke-width="2"/>
+    <g transform="translate(0 ${s(-60)}) scale(${f(.32 * sc)})"><path d="${heartD}" fill="${C.pinkDeep}" transform="translate(0 4)"/></g>`;
+}
+function picketFence(x0, x1, yTop, yBot, step, col = '#fff', line = '#d9a3b8') {
+  let s = `<rect x="${x0}" y="${yTop + 22}" width="${x1 - x0}" height="12" rx="5" fill="${col}" stroke="${line}" stroke-width="2"/>`;
+  s += `<rect x="${x0}" y="${yBot - 30}" width="${x1 - x0}" height="12" rx="5" fill="${col}" stroke="${line}" stroke-width="2"/>`;
+  for (let x = x0 + step / 2; x < x1; x += step)
+    s += `<path d="M${x - 9} ${yBot} L${x - 9} ${yTop + 8} L${x} ${yTop - 4} L${x + 9} ${yTop + 8} L${x + 9} ${yBot} Z" fill="${col}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>`;
+  return s;
+}
+function scallopRing(rx, ry, n, bump, fill, extra = '') {
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * TAU, x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+    d += i ? `A ${bump} ${bump} 0 0 1 ${f(x)} ${f(y)} ` : `M ${f(x)} ${f(y)} `;
+  }
+  return `<path d="${d}Z" fill="${fill}" ${extra}/>`;
+}
+function scallopBand(yBase, yEdge, w, depth, dir = 1, x0 = -10, x1 = W + 10) {
+  let d = `M ${x0} ${yBase} L ${x0} ${yEdge} `;
+  for (let x = x0; x < x1; x += w) d += `Q ${x + w / 2} ${yEdge + dir * depth * 2} ${x + w} ${yEdge} `;
+  return d + `L ${x1 + w} ${yBase} Z`;
+}
+const cloud = s => `<g fill="#fff"><ellipse rx="${70 * s}" ry="${24 * s}"/><circle cx="${-30 * s}" cy="${-14 * s}" r="${26 * s}"/><circle cx="${10 * s}" cy="${-24 * s}" r="${32 * s}"/><circle cx="${44 * s}" cy="${-8 * s}" r="${22 * s}"/></g>`;
+// 四つ葉のバッジ (額)
+const cloverBadge = (r, ring = C.limeDeep) => `${scallopRing(r + 20, r + 20, 20, 12, '#fff')}<circle r="${r + 4}" fill="${ring}"/><circle r="${r}" fill="url(#ginghamL)"/>${clover(r / 18, C.lime, C.limeLine, false, 2)}`;
+const bouquetBadge = r => `${scallopRing(r + 20, r + 20, 20, 12, '#fff')}<circle r="${r + 4}" fill="${C.pinkDeep}"/><circle r="${r}" fill="url(#ginghamP)"/><g transform="translate(0,${r * .32})">${bouquet(r / 115)}</g>`;
+
+const DEFS = `<defs>
+  <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="3" fill="#fff"/><circle cx="27" cy="27" r="3" fill="#fff"/></pattern>
+  <pattern id="ginghamP" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#fff6f9"/><rect width="20" height="40" fill="#fcdbe7"/><rect width="40" height="20" fill="#fcdbe7"/><rect width="20" height="20" fill="#f9c3d7"/></pattern>
+  <pattern id="ginghamL" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#fbfff0"/><rect width="20" height="40" fill="#e8f5c8"/><rect width="40" height="20" fill="#e8f5c8"/><rect width="20" height="20" fill="#d5eba3"/></pattern>
+  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ee"/><stop offset=".55" stop-color="#fff7d6"/><stop offset="1" stop-color="#fffbe8"/></linearGradient>
+  <clipPath id="vigClip"><circle r="300"/></clipPath>
+</defs>`;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const WORDF = `font-family="'M PLUS Rounded 1c', 'Arial Rounded MT Bold', sans-serif" font-weight="900"`;
+
+const PARTS = {};
+
+// ---- frame ----
+PARTS.frame = () => {
+  const T = 6;
+  let s = '';
+  s += `<path d="${scallopBand(-10, 92, 160, 26)}" fill="${C.pinkDeep}"/>
+    <path d="${scallopBand(-10, 92, 160, 26)}" fill="none" stroke="#fff" stroke-width="3" transform="translate(0,-8)" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <path d="${scallopBand(-10, 58, 80, 18)}" fill="${C.pink}"/><path d="${scallopBand(-10, 58, 80, 18)}" fill="url(#dots)"/>
+    <path d="${scallopBand(-10, 20, 40, 8)}" fill="#fff"/>`;
+  const SW = 480;
+  for (let k = 0; k < W / SW; k++) {
+    s += `<path class="swag" data-a="${k * SW}" data-b="${(k + 1) * SW}" fill="none" stroke="${C.lime}" stroke-width="16" stroke-linecap="round"/>`;
+    s += `<path class="swagL" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round"/>`;
+    s += `<g class="buds">` + Array.from({ length: 7 }, (_, j) => `<g>${j % 2 ? clover(.8, C.lime, C.limeLine, false) : flower(.8, j % 4 ? C.pink : C.yellow, j % 4 ? C.pinkLine : C.yellowLine)}</g>`).join('') + `</g>`;
+  }
+  // 下: お花畑 + 柵 + フリル
+  s += `<path d="${scallopBand(H + 10, H - 150, 120, 12, -1)}" fill="${C.limePale}" stroke="${C.limeDeep}" stroke-width="3"/>`;
+  s += `<g id="fence">${picketFence(-80, W + 80, H - 200, H - 70, 64)}</g>`;
+  s += `<g id="field">`;
+  for (let x = -64; x < W + 128; x += 64) s += `<path d="M${x - 14} ${H - 52} q4 -26 10 -4 q4 -30 10 -2 q6 -24 8 6 Z" fill="${C.limeDeep}"/>`;
+  for (let x = -128; x < W + 128; x += 128) s += `<g transform="translate(${x + 30},${H - 78})">${flower(1.3, C.yellow, C.yellowLine)}</g><g transform="translate(${x + 96},${H - 66})">${daisy(.9)}</g>`;
+  s += `</g>`;
+  s += `<path d="${scallopBand(H + 10, H - 44, 80, 14, -1)}" fill="${C.pink}" stroke="${C.pinkLine}" stroke-width="3"/>
+    <path d="${scallopBand(H + 10, H - 44, 80, 14, -1)}" fill="url(#dots)"/>
+    <path d="${scallopBand(H + 10, H - 14, 40, 6, -1)}" fill="#fff"/>`;
+  for (let x = 40; x < W; x += 80) s += `<circle cx="${x}" cy="${H - 44}" r="5" fill="#fff"/>`;
+  for (const side of [0, 1]) {
+    const x = side ? W - 16 : 16;
+    s += `<rect x="${x - 16}" y="0" width="32" height="${H}" fill="#fff"/>`;
+    for (let y = 0; y < H; y += 32) s += `<circle cx="${side ? x - 16 : x + 16}" cy="${y + 16}" r="16" fill="#fff"/><circle cx="${side ? x - 22 : x + 22}" cy="${y + 16}" r="4" fill="${C.light}"/>`;
+  }
+  const corners = [[130, 240, 66, 0, 'c'], [W - 130, 240, 66, 1, 'c'], [150, H - 250, 70, 2, 'b'], [W - 150, H - 250, 70, 3, 'b']];
+  corners.forEach(([x, y, r, k, kind]) => {
+    s += `<g class="cm" data-x="${x}" data-y="${y}" data-k="${k}">${kind === 'c' ? cloverBadge(r) : bouquetBadge(r)}
+      ${kind === 'c' ? `<g transform="translate(${r * .7},${-r * .72}) rotate(20) scale(${r / 70})">${k ? bow(C.yellow, C.yellowLine) : bow()}</g>` : ''}</g>`;
+  });
+  for (let k = 0; k <= W / SW; k++) s += `<g class="tb" data-x="${k * SW}" data-k="${k}"><g transform="scale(1.4)">${k % 2 ? bow(C.yellow, C.yellowLine) : bow()}</g></g>`;
+  const hangs = [[330, 150, 'clover'], [600, 110, 'heart'], [1320, 110, 'heart'], [1590, 150, 'clover']];
+  hangs.forEach(([x, len, kind], k) => {
+    const body = kind === 'clover' ? clover(2.4, C.lime, C.limeLine, false, 2) : `<g transform="scale(.6)">${heart(k % 2 ? C.yellow : C.pink, k % 2 ? C.yellowLine : C.pinkLine)}</g>`;
+    s += `<g class="hang" data-x="${x}" data-k="${k}"><line x1="0" y1="0" x2="0" y2="${len - 26}" stroke="${C.limeLine}" stroke-width="2.5"/><g transform="translate(0,${len})">${body}</g></g>`;
+  });
+  return {
+    T, svg: s, render(t) {
+      const p = t / T;
+      $$('.swag').forEach((el, i) => {
+        const a = +el.dataset.a, b = +el.dataset.b, m = (a + b) / 2;
+        const sag = 40 + 6 * Math.sin(TAU * (p + i * .3));
+        const d = `M ${a} 112 Q ${m} ${f(112 + sag * 2)} ${b} 112`;
+        el.setAttribute('d', d); $$('.swagL')[i].setAttribute('d', d);
+        [...$$('.buds')[i].children].forEach((pe, j) => {
+          const u = (j + 1) / 8;
+          const x = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * m + u * u * b, y = 112 + 2 * (1 - u) * u * sag * 2;
+          pe.setAttribute('transform', `translate(${f(x)},${f(y)}) rotate(${f(360 * p + j * 40)})`);
+        });
+      });
+      $$('.tb').forEach(el => el.setAttribute('transform', `translate(${el.dataset.x},112) rotate(${f(7 * Math.sin(TAU * (p + +el.dataset.k * .25)))})`));
+      $$('.cm').forEach(el => {
+        const k = +el.dataset.k;
+        el.setAttribute('transform', `translate(${el.dataset.x},${f(+el.dataset.y + 8 * Math.sin(TAU * (p + k * .25)))}) rotate(${f(4 * Math.sin(TAU * (p + k * .4)))})`);
+      });
+      $$('.hang').forEach(el => el.setAttribute('transform', `translate(${el.dataset.x},100) rotate(${f(7 * Math.sin(TAU * (p + +el.dataset.k * .23)))})`));
+      $('#fence').setAttribute('transform', `translate(${f(-(p * 64) % 64)},0)`);
+      $('#field').setAttribute('transform', `translate(${f(-(p * 128) % 128)},0)`);
+    }
+  };
+};
+
+// ---- fall ----
+PARTS.fall = () => {
+  const T = 6, words = ['LUCKY', 'LOVE', 'BLOOM', 'HAPPY', 'FARM', '♡'];
+  const items = [];
+  let s = '';
+  for (let i = 0; i < 32; i++) {
+    const ci = i % 3;
+    items.push({ x: 30 + i / 32 * (W - 60) + (rnd() - .5) * 60, s: .4 + rnd() * .35, ph: rnd(), cyc: 1 + (i % 2), amp: 20 + rnd() * 40, sw: 1 + Math.floor(rnd() * 2) });
+    const fc = [C.pink, C.yellow, C.lime][ci], lc = [C.pinkLine, C.yellowLine, C.limeLine][ci];
+    let body;
+    if (i % 5 === 2) body = `<g transform="scale(1.5)"><path d="${HEART}" fill="${fc}" stroke="#fff" stroke-width="5"/><path d="${HEART}" fill="none" stroke="${lc}" stroke-width="1.5"/></g>
+      <text x="0" y="0" ${WORDF} font-size="20" fill="${ci === 0 ? '#fff' : C.pinkLine}" text-anchor="middle" dominant-baseline="central">${words[i % words.length]}</text>`;
+    else if (i % 6 === 4) body = `<g transform="scale(1.4)">${tulip(ci === 1 ? C.yellow : C.pink, ci === 1 ? C.yellowLine : C.pinkLine)}</g>`;
+    else if (i % 4 === 1) body = `<g transform="scale(2.6)">${clover(1, C.lime, C.limeLine)}</g>`;
+    else if (i % 4 === 3) body = `<g transform="scale(2.2)">${ci === 0 ? daisy(1) : flower(1.4, ci === 1 ? C.pink : C.yellow, ci === 1 ? C.pinkLine : C.yellowLine)}</g>`;
+    else body = heart(fc, lc);
+    s += `<g class="fl">${body}</g>`;
+  }
+  return {
+    T, svg: s, render(t) {
+      const p = t / T;
+      $$('.fl').forEach((el, n) => {
+        const d = items[n], q = (d.cyc * p + d.ph) % 1;
+        const y = -90 + q * (H + 180);
+        const x = d.x + d.amp * Math.sin(TAU * (d.sw * p + d.ph));
+        el.setAttribute('transform', `translate(${f(x)},${f(y)}) rotate(${f(20 * Math.sin(TAU * (p * d.cyc + d.ph)))}) scale(${f(d.s)})`);
+      });
+    }
+  };
+};
+
+// ---- kira ----
+PARTS.kira = () => {
+  const T = 4, items = [];
+  let s = '';
+  for (let i = 0; i < 70; i++) {
+    items.push({ x: rnd() * W, y: rnd() * H, s: .7 + rnd() * 1.1, n: 1 + Math.floor(rnd() * 2), ph: rnd(), fl: i % 4 === 3 });
+    const col = ['#fff', C.yellowDeep, C.limeDeep, C.pink][i % 4];
+    s += `<g class="tw">${i % 4 === 3 ? flower(1.6, ['#fff', C.yellow, C.pink][i % 3], [C.pinkDeep, C.yellowLine, C.pinkLine][i % 3]) : i % 5 === 2 ? `<circle r="7" fill="${col}"/>` : sparkle(col)}</g>`;
+  }
+  return {
+    T, svg: s, render(t) {
+      const p = t / T;
+      $$('.tw').forEach((el, i) => {
+        const d = items[i], v = Math.max(0, Math.sin(TAU * (d.n * p + d.ph)));
+        el.setAttribute('transform', `translate(${f(d.x)},${f(d.y)}) scale(${f(d.s * v)}) rotate(${f(90 * p * d.n)})`);
+      });
+    }
+  };
+};
+
+// ---- badge: 牧場の景色入りレース額 ----
+PARTS.badge = () => {
+  const T = 6, R = 300, NS = 32;
+  let lace = scallopRing(R + 52, R + 52, NS, 27, '#fff');
+  for (let i = 0; i < NS; i++) {
+    const a = (i + .5) / NS * TAU, a2 = i / NS * TAU;
+    lace += `<circle cx="${f(Math.cos(a) * (R + 58))}" cy="${f(Math.sin(a) * (R + 58))}" r="7" fill="${C.light}"/>`;
+    lace += `<circle cx="${f(Math.cos(a2) * (R + 30))}" cy="${f(Math.sin(a2) * (R + 30))}" r="${i % 2 ? 5 : 7}" fill="#fff" stroke="${i % 2 ? C.limeLine : C.pinkLine}" stroke-width="1.5"/>`;
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * TAU;
+    lace += `<g transform="translate(${f(Math.cos(a) * (R + 42))},${f(Math.sin(a) * (R + 42))}) rotate(${f(a * 180 / Math.PI + 90)})">${clover(1)}</g>`;
+  }
+  let vig = `<rect x="-310" y="-310" width="620" height="620" fill="url(#skyG)"/>`;
+  vig += `<g id="rays">`;
+  for (let i = 0; i < 16; i++) vig += `<path d="M0 0 L${f(Math.cos(i / 16 * TAU) * 500)} ${f(Math.sin(i / 16 * TAU) * 500)} L${f(Math.cos((i + .5) / 16 * TAU) * 500)} ${f(Math.sin((i + .5) / 16 * TAU) * 500)} Z" fill="#fff9e8"/>`;
+  vig += `</g><g id="vc">`;
+  for (let k = -1; k <= 2; k++) vig += `<g transform="translate(${k * 360 - 180},-180)">${cloud(.95)}</g><g transform="translate(${k * 360},-110)">${cloud(.6)}</g>`;
+  vig += `</g><g transform="translate(0,-40)">`;
+  vig += `<path d="M-320 70 Q-200 -30 -50 40 Q100 -40 320 30 L320 400 L-320 400 Z" fill="${C.lime}" stroke="${C.limeLine}" stroke-width="3"/>`;
+  vig += `<g transform="translate(140,40) scale(1.15)">${barn(1)}</g>`;
+  vig += `<g transform="translate(-170,30) scale(.6)">${clover(3)}</g><g transform="translate(-240,52) scale(.5)">${tulip(C.yellow, C.yellowLine)}</g><g transform="translate(-70,44) scale(.5)">${tulip(C.pink, C.pinkLine)}</g>`;
+  vig += `<path d="M-320 160 Q0 80 320 160 L320 400 L-320 400 Z" fill="#e1f3b0" stroke="${C.limeDeep}" stroke-width="3"/>`;
+  vig += `<g transform="translate(0,-14)">${picketFence(-320, 320, 130, 180, 44)}</g>`;
+  for (let i = 0; i < 16; i++) vig += `<g transform="translate(${-280 + i * 38},${206 + (i % 2) * 26})">${i % 3 ? flower(1, i % 2 ? C.yellow : C.pink, i % 2 ? C.yellowLine : C.pinkLine) : clover(.9)}</g>`;
+  vig += `<g id="vb">${bouquet(1)}</g>`;
+  vig += `<g id="vcl"><path d="M0 0 Q-6 30 4 70" stroke="${C.limeLine}" stroke-width="8" fill="none" stroke-linecap="round"/>${clover(3.6, C.lime, C.limeLine, false, 2)}<g transform="translate(0,2) scale(.55)">${bow()}</g></g>`;
+  vig += `</g>`;
+  let orbit = '';
+  for (let i = 0; i < 6; i++) orbit += `<g class="orb">${i % 2 ? `<g transform="scale(2.6)">${i % 4 === 1 ? clover(1, C.lime, C.limeLine, false) : flower(1.3, C.yellow, C.yellowLine)}</g>` : `<g transform="scale(.55)">${heart(C.pink, C.pinkLine)}</g>`}</g>`;
+  const s = `<g id="mb" transform="translate(${W / 2},${H / 2})">
+    <g id="lace">${lace}</g>
+    <circle r="${R + 8}" fill="#fff" stroke="${C.pinkLine}" stroke-width="3"/>
+    <g clip-path="url(#vigClip)">${vig}</g>
+    <circle r="${R}" fill="none" stroke="${C.pink}" stroke-width="10"/>
+    <circle r="${R - 10}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <g transform="translate(${R * .62},${-R * .7}) rotate(18)"><g id="mbow"><g transform="scale(2.2)">${bow()}</g></g></g>
+    <g transform="translate(${-R * .66},${-R * .66}) rotate(-20)"><g id="mcl"><g transform="scale(2.4)">${clover(1.7)}</g></g></g>
+    <g transform="translate(${-R * .7},${R * .72}) rotate(-20)"><g id="mbow2"><g transform="scale(1.5)">${bow(C.lime, C.limeLine)}</g></g></g>
+    ${orbit}
+  </g>`;
+  return {
+    T, svg: s, render(t) {
+      const p = t / T;
+      $('#mb').setAttribute('transform', `translate(${W / 2},${f(H / 2 + 12 * Math.sin(TAU * p))})`);
+      $('#lace').setAttribute('transform', `rotate(${f(p * 360 / 8)})`);
+      $('#rays').setAttribute('transform', `translate(0,0) rotate(${f(p * 360 / 16)})`);
+      $('#vc').setAttribute('transform', `translate(${f(p * 360)},0)`);
+      $('#vb').setAttribute('transform', `translate(-120,${f(250 - 6 * Math.abs(Math.sin(TAU * 2 * p)))}) rotate(${f(4 * Math.sin(TAU * 2 * p))})`);
+      $('#vcl').setAttribute('transform', `translate(120,${f(170 - 14 * Math.abs(Math.sin(TAU * 3 * p)))}) rotate(${f(8 * Math.sin(TAU * 3 * p))})`);
+      $('#mbow').setAttribute('transform', `rotate(${f(6 * Math.sin(TAU * 2 * p))})`);
+      $('#mcl').setAttribute('transform', `rotate(${f(8 * Math.sin(TAU * 2 * p + .8))})`);
+      $('#mbow2').setAttribute('transform', `rotate(${f(-6 * Math.sin(TAU * 2 * p + 1))})`);
+      $$('.orb').forEach((el, i) => {
+        const a = TAU * (p + i / 6);
+        el.setAttribute('transform', `translate(${f(Math.cos(a) * (R + 150))},${f(Math.sin(a) * (R + 100))}) rotate(${f(30 * Math.sin(TAU * 2 * p + i))}) scale(${f(1 + .15 * Math.sin(TAU * 2 * p + i))})`);
+      });
+    }
+  };
+};
+
+// ---- wipe ----
+PARTS.wipe = () => {
+  const T = 1.6;
+  const layers = [
+    { fill: C.lime, line: C.limeLine, delay: 0, w: 160, dep: 34, pat: 'ginghamL' },
+    { fill: '#fff', line: C.pink, delay: .06, w: 120, dep: 28 },
+    { fill: C.pink, line: C.pinkLine, delay: .12, w: 160, dep: 34, dots: true },
+  ];
+  let s = '';
+  layers.forEach((L, i) => {
+    let d = `M -10 0 `;
+    for (let x = -10; x < W + 10; x += L.w) d += `Q ${x + L.w / 2} ${-L.dep * 2} ${x + L.w} 0 `;
+    const xEnd = -10 + Math.ceil((W + 20) / L.w) * L.w;
+    d += `L ${xEnd} ${H} `;
+    for (let x = xEnd; x > -10; x -= L.w) d += `Q ${x - L.w / 2} ${H + L.dep * 2} ${x - L.w} ${H} `;
+    d += 'Z';
+    s += `<g class="wl" data-i="${i}"><path d="${d}" fill="${L.fill}" stroke="${L.line}" stroke-width="4"/>${L.dots ? `<path d="${d}" fill="url(#dots)"/>` : ''}
+      ${i === 2 ? Array.from({ length: Math.ceil(W / L.w) }, (_, k) => `<circle cx="${-10 + k * L.w + L.w / 2}" cy="${H + 34}" r="7" fill="#fff"/>`).join('') : ''}</g>`;
+  });
+  s += `<g id="wm">${scallopRing(220, 220, 26, 16, '#fff')}<circle r="186" fill="${C.limeDeep}"/><circle r="180" fill="url(#ginghamL)"/>${clover(9, C.lime, C.limeLine, false, 3)}<g transform="scale(1.4)">${bow()}</g><g transform="translate(0,-205)"><g transform="scale(2.2)">${bow(C.yellow, C.yellowLine)}</g></g></g>`;
+  for (let i = 0; i < 10; i++) s += `<g class="wb" data-a="${i / 10 * TAU}">${i % 2 ? `<g transform="scale(.55)">${heart(C.pink, C.pinkLine)}</g>` : `<g transform="scale(2.4)">${i % 4 ? flower(1.3, C.yellow, C.yellowLine) : clover(1, C.lime, C.limeLine, false)}</g>`}</g>`;
+  return {
+    T, svg: s, render(t) {
+      $$('.wl').forEach(el => {
+        const L = layers[+el.dataset.i];
+        const a = easeInOut(clamp((t - L.delay) / .55));
+        const b = easeInOut(clamp((t - 1.0 + L.delay) / .55));
+        el.setAttribute('transform', `translate(0,${f(-H - 100 + a * (H + 100) + b * (H + 120))})`);
+      });
+      const mIn = easeOutBack(clamp((t - .45) / .3)), mOut = clamp((t - .95) / .2);
+      const ms = mIn * (1 - easeInOut(mOut));
+      $('#wm').setAttribute('transform', `translate(${W / 2},${H / 2}) scale(${f(Math.max(ms, 0))}) rotate(${f((1 - mIn) * -30)})`);
+      $('#wm').setAttribute('visibility', ms > 0.01 ? 'visible' : 'hidden');
+      $$('.wb').forEach(el => {
+        const u = clamp((t - .6) / .5);
+        const a = +el.dataset.a, d = 260 + u * 260;
+        el.setAttribute('transform', `translate(${f(W / 2 + Math.cos(a) * d)},${f(H / 2 + Math.sin(a) * d * .8)}) scale(${f(Math.sin(Math.PI * u))})`);
+        el.setAttribute('visibility', u > 0 && u < 1 ? 'visible' : 'hidden');
+      });
+    }
+  };
+};
+
+// ---- plate ----
+PARTS.plate = () => {
+  const T = 4, PW = 1100, PH = 210, X = W / 2, Y = H - 230;
+  const rr = PH / 2;
+  let sc = '';
+  const per = 2 * (PW - PH) + Math.PI * PH, N = Math.round(per / 38);
+  const ptOn = u => {
+    let L = u * per;
+    const straight = PW - PH;
+    if (L < straight) return [-straight / 2 + L, -rr - 10, -Math.PI / 2];
+    L -= straight;
+    if (L < Math.PI * rr) { const a = -Math.PI / 2 + L / rr; return [straight / 2 + Math.cos(a) * (rr + 10), Math.sin(a) * (rr + 10), a]; }
+    L -= Math.PI * rr;
+    if (L < straight) return [straight / 2 - L, rr + 10, Math.PI / 2];
+    L -= straight;
+    const a = Math.PI / 2 + L / rr; return [-straight / 2 + Math.cos(a) * (rr + 10), Math.sin(a) * (rr + 10), a];
+  };
+  for (let i = 0; i < N; i++) { const [x, y] = ptOn(i / N); sc += `<circle cx="${f(x)}" cy="${f(y)}" r="19" fill="#fff"/>`; }
+  for (let i = 0; i < N; i++) { const [x, y, a] = ptOn((i + .5) / N); sc += `<circle cx="${f(x + Math.cos(a) * 6)}" cy="${f(y + Math.sin(a) * 6)}" r="4.5" fill="${i % 2 ? C.light : C.lime}"/>`; }
+  const s = `<g id="plate">
+    <rect x="${-PW / 2 + 8}" y="${-PH / 2 + 14}" width="${PW}" height="${PH}" rx="${rr}" fill="${C.pinkDeep}"/>
+    ${sc}
+    <rect x="${-PW / 2}" y="${-PH / 2}" width="${PW}" height="${PH}" rx="${rr}" fill="${C.pale}" stroke="${C.pink}" stroke-width="6"/>
+    <rect x="${-PW / 2 + 20}" y="${-PH / 2 + 20}" width="${PW - 40}" height="${PH - 40}" rx="${rr - 20}" fill="none" stroke="${C.limeDeep}" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round"/>
+    <g transform="translate(${-PW / 2 + 40},${-PH / 2 + 10})"><g id="pm">${cloverBadge(70)}</g></g>
+    <g transform="translate(${PW / 2 - 30},${-PH / 2 + 10}) rotate(18)"><g id="pb"><g transform="scale(1.6)">${bow()}</g></g></g>
+    <g transform="translate(${PW / 2 - 110},${PH / 2 - 10})"><g class="ps"><g transform="scale(2)">${flower(1.2, C.yellow, C.yellowLine)}</g></g></g>
+    <g transform="translate(${PW / 2 - 50},${PH / 2 - 40})"><g class="ps"><g transform="scale(2.2)">${clover(1, C.lime, C.limeLine, false)}</g></g></g>
+    <g transform="translate(${-PW / 2 + 140},${PH / 2 - 5})"><g class="ps"><g transform="scale(.4)">${heart(C.pink, C.pinkLine)}</g></g></g>
+  </g>`;
+  return {
+    T, svg: s, render(t) {
+      const u = clamp(t / .5), sIn = Math.max(0, easeOutBack(u));
+      const sq = Math.sin(clamp((t - .4) / .25) * Math.PI) * .06;
+      const bob = 6 * Math.sin(TAU * t / 2);
+      $('#plate').setAttribute('transform', `translate(${X},${f(Y + bob + (1 - u) * 60)}) scale(${f(sIn * (1 + sq))},${f(sIn * (1 - sq))})`);
+      $('#plate').setAttribute('visibility', sIn > 0.001 ? 'visible' : 'hidden');
+      $('#pm').setAttribute('transform', `rotate(${f(8 * Math.sin(TAU * t / 2))})`);
+      $('#pb').setAttribute('transform', `rotate(${f(7 * Math.sin(TAU * t / 2 + 1))})`);
+      $$('.ps').forEach((el, i) => el.setAttribute('transform', `scale(${f(1 + .2 * Math.sin(TAU * t + i * 2))}) rotate(${f(15 * Math.sin(TAU * t / 2 + i))})`));
+    }
+  };
+};
+
+const part = PARTS[PART]();
+document.getElementById('root').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${DEFS}${part.svg}</svg>`;
+window.T = part.T;
+window.renderAt = t => part.render(((t % part.T) + part.T) % part.T);
+if (PART === 'wipe' || PART === 'plate') window.renderAt = t => part.render(clamp(t, 0, part.T));
+window.ready = document.fonts.ready;
+if (hp.has('t')) window.renderAt(+hp.get('t'));
+else {
+  const t0 = performance.now();
+  const loop = now => { const s = (now - t0) / 1000; window.renderAt(PART === 'wipe' || PART === 'plate' ? s % (part.T + .6) : s); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
