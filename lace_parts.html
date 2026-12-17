@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Lace Parts</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body.check { background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 40px 40px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<!--
+  透過PNG用のレース素材。穴は本当に抜いてあり、レース部分は不透明。
+  #part=名前&col=white|pink|lime   (#check で市松模様の背景つき確認)
+    trim        … 横長のレーストリム (2400x300, 160px周期で左右につなげられる)
+    trim_ribbon … リボン通しのレーストリム (2400x300, 左右につなげられる)
+    doily       … 丸いドイリー (1600x1600)
+    heart       … ハートのレース (1600x1500)
+    corner      … 角用の扇形レース (1200x1200, 左上用。反転で各角に)
+    oval        … 楕円のレース額 (1200x1400, 中央が抜け)
+    frame       … 16:9 のレース枠 (1920x1080, 中央が抜け)
+-->
+<script>
+const hp = new URLSearchParams(location.hash.slice(1));
+const PART = hp.get('part') || 'doily', COL = hp.get('col') || 'white';
+if (hp.has('check')) document.body.classList.add('check');
+const TAU = Math.PI * 2, f = n => (+n).toFixed(2);
+const SCHEME = {
+  white: { F: '#ffffff', L: '#efc3d4', R: '#f7a8c4', RL: '#df7299', B: ['#f7a8c4', '#df7299'] },
+  pink:  { F: '#f9bfd4', L: '#e284a8', R: '#cde98a', RL: '#8cbf3f', B: ['#fff1a6', '#eec55a'] },
+  lime:  { F: '#d9efa2', L: '#97c64a', R: '#f7a8c4', RL: '#df7299', B: ['#f7a8c4', '#df7299'] },
+}[COL];
+const { F, L } = SCHEME;
+
+// ---- 穴の形 ----
+const heartD = 'M0 12 C-26 -8 -13 -30 0 -14 C13 -30 26 -8 0 12Z';
+const circ = (x, y, r) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/>`;
+const cloverH = (x, y, s, rot = 0) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)})">` +
+  [45, 135, 225, 315].map(a => `<path d="${heartD}" transform="rotate(${a}) translate(0 ${f(-9 * s)}) scale(${f(.6 * s)})"/>`).join('') + `</g>`;
+const flowerH = (x, y, s, n = 6, rot = 0) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)})">` +
+  Array.from({ length: n }, (_, k) => `<ellipse cx="0" cy="${f(-14 * s)}" rx="${f(5.5 * s)}" ry="${f(9 * s)}" transform="rotate(${f(k * 360 / n)})"/>`).join('') + `</g>`;
+const drop = (x, y, len, w, deg) => `<path transform="translate(${f(x)},${f(y)}) rotate(${f(deg)})" d="M0 ${f(-len / 2)} C ${f(w)} ${f(-len * .1)} ${f(w)} ${f(len / 2)} 0 ${f(len / 2)} C ${f(-w)} ${f(len / 2)} ${f(-w)} ${f(-len * .1)} 0 ${f(-len / 2)} Z"/>`;
+const heartH = (x, y, s, rot = 0) => `<path d="${heartD}" transform="translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(s)})"/>`;
+const slot = (x, y, w, h) => `<rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" rx="${f(h / 2)}"/>`;
+const stitch = (d, w = 4) => `<path d="${d}" fill="none" stroke="${L}" stroke-width="${w}" stroke-dasharray="1 11" stroke-linecap="round"/>`;
+function bow(fill, line) {
+  const loopL = 'M0,0 C -12,-22 -48,-26 -46,0 C -48,22 -12,20 0,0 Z';
+  const tailL = 'M-4,4 C -10,16 -16,28 -22,38 L -12,34 L -8,44 C -4,30 -1,16 3,5 Z';
+  let s = `<g stroke="${line}" stroke-width="2.5" stroke-linejoin="round">`;
+  s += `<path d="${tailL}" fill="${fill}"/><path d="${tailL}" fill="${fill}" transform="scale(-1,1)"/>`;
+  s += `<path d="${loopL}" fill="${fill}"/><path d="${loopL}" fill="${fill}" transform="scale(-1,1)"/>`;
+  s += `<path d="M-8,-7 C -18,-11 -30,-8 -35,0 M8,-7 C 18,-11 30,-8 35,0" fill="none" stroke-width="1.6"/>`;
+  s += `<ellipse cx="0" cy="0" rx="8.5" ry="10" fill="${fill}"/></g>`;
+  for (const [x, y] of [[-30, -6], [-20, 6], [-36, 8], [-24, -14], [30, -6], [20, 6], [36, 8], [24, -14], [-13, 26], [13, 26]])
+    s += `<circle cx="${x}" cy="${y}" r="2.3" fill="#fff"/>`;
+  return s + `<ellipse cx="-2.5" cy="-4" rx="2.5" ry="3.2" fill="#fff"/>`;
+}
+// 曲線を等間隔にサンプリング (点・外向き法線)
+function sampleCurve(fn, count, closed = true) {
+  const N = 3000, pts = [];
+  for (let i = 0; i <= N; i++) pts.push(fn(i / N));
+  const cum = [0];
+  for (let i = 1; i <= N; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = cum[N];
+  let cx = 0, cy = 0; pts.forEach(p => { cx += p[0]; cy += p[1]; }); cx /= pts.length; cy /= pts.length;
+  const out = []; let j = 0;
+  const n = closed ? count : count - 1;
+  for (let k = 0; k < count; k++) {
+    const target = total * k / n;
+    while (j < N - 1 && cum[j + 1] < target) j++;
+    const p = pts[j], q = pts[Math.min(j + 1, N)];
+    let nx = q[1] - p[1], ny = -(q[0] - p[0]); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+    if (nx * (p[0] - cx) + ny * (p[1] - cy) < 0) { nx = -nx; ny = -ny; }
+    out.push({ x: p[0], y: p[1], nx, ny, a: Math.atan2(ny, nx) });
+  }
+  return { pts: out, total, poly: 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join(' L') + 'Z' };
+}
+
+// ================= パーツ =================
+const P = {};
+
+// 横長トリム
+function trimShapes(W, withRibbon) {
+  const SC = 160, top = 0, band = 140;
+  let body = `<rect x="-20" y="${top}" width="${W + 40}" height="${band}"/>`;
+  let holes = '', deco = '';
+  for (let x = -SC; x < W + SC; x += SC) {
+    const cx = x + SC / 2;
+    body += `<path d="M${x} ${band - 2} A ${SC / 2} ${SC * .62} 0 0 0 ${x + SC} ${band - 2} Z"/>`;
+    for (let k = 0; k <= 8; k++) {
+      const a = Math.PI * k / 8, rx = SC / 2 + 4, ry = SC * .62 + 4;
+      body += circ(cx - Math.cos(a) * rx, band - 2 + Math.sin(a) * ry, k % 2 ? 8 : 11);
+    }
+    holes += cloverH(cx, band + 38, 1.25);
+    for (let k = 1; k < 8; k++) {
+      const a = Math.PI * k / 8, rr = 68;
+      holes += drop(cx - Math.cos(a) * rr * .95, band + 10 + Math.sin(a) * rr * .85, 22, 7, 90 - k * 180 / 8 + 180);
+    }
+    holes += flowerH(cx, 92, .9, 6);
+    holes += circ(x, 98, 7);
+  }
+  for (let x = 30; x < W + 60; x += 60) holes += withRibbon ? slot(x, 42, 30, 18) : circ(x, 42, 9);
+  deco += stitch(`M0 14 H${W}`) + stitch(`M0 70 H${W}`) + stitch(`M0 ${band - 12} H${W}`);
+  let extra = '';
+  if (withRibbon) {
+    for (let x = 30; x < W; x += 120) extra += `<rect x="${x - 4}" y="33" width="68" height="18" rx="4" fill="${SCHEME.R}" stroke="${SCHEME.RL}" stroke-width="2.5"/>`;
+    for (let x = 240; x < W; x += 480) extra += `<g transform="translate(${x},44) scale(1.25)">${bow(SCHEME.B[0], SCHEME.B[1])}</g>`;
+  }
+  return { body, holes, deco, extra };
+}
+P.trim = () => ({ w: 2400, h: 300, ...trimShapes(2400, false) });
+P.trim_ribbon = () => ({ w: 2400, h: 300, ...trimShapes(2400, true) });
+
+// ドイリー (扇形にも使う)
+function doily(cx, cy, R, a0, a1, nB) {
+  const full = a1 - a0 >= TAU - 1e-6;
+  const da = (a1 - a0) / nB, chord = 2 * R * Math.sin(da / 2), rb = chord / 2 * 1.06;
+  const P2 = a => [cx + Math.cos(a) * R, cy + Math.sin(a) * R];
+  let d = full ? `M${f(P2(a0)[0])} ${f(P2(a0)[1])} ` : `M${cx} ${cy} L${f(P2(a0)[0])} ${f(P2(a0)[1])} `;
+  for (let i = 1; i <= nB; i++) { const p = P2(a0 + i * da); d += `A ${f(rb)} ${f(rb)} 0 0 1 ${f(p[0])} ${f(p[1])} `; }
+  let body = `<path d="${d}Z"/>`, holes = '', deco = '';
+  const peak = R * Math.cos(da / 2) + (rb - Math.sqrt(rb * rb - (chord / 2) ** 2));
+  for (let i = 0; i < nB; i++) {
+    const a = a0 + (i + .5) * da;
+    body += circ(cx + Math.cos(a) * (peak + 6), cy + Math.sin(a) * (peak + 6), 13);
+    for (const s of [-1, 1]) body += circ(cx + Math.cos(a + s * da * .32) * (peak - 4), cy + Math.sin(a + s * da * .32) * (peak - 4), 8);
+  }
+  const inA = (a, m) => full || (a > a0 + m && a < a1 - m);
+  const ring = (n, r, fn, m = 0) => { for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU; if (inA(a, m / r)) holes += fn(cx + Math.cos(a) * r, cy + Math.sin(a) * r, a); } };
+  const k = R / 720, nF = Math.round(nB * TAU / (a1 - a0));
+  ring(nF, R * .96, (x, y) => circ(x, y, 10 * k), 20);
+  ring(nF, R * .84, (x, y, a) => drop(x, y, 60 * k, 17 * k, a * 180 / Math.PI + 90), 30);
+  ring(nF * 2, R * .74, (x, y) => circ(x, y, 7 * k), 14);
+  ring(Math.round(nF / 3), R * .62, (x, y, a) => cloverH(x, y, 2.3 * k, a * 180 / Math.PI + 90), 70);
+  ring(Math.round(nF / 3), R * .62, (x, y) => '', 0);
+  for (let i = 0; i < nF / 3; i++) { const a = (i + 1) / (nF / 3) * TAU; if (inA(a, .1)) holes += circ(cx + Math.cos(a) * R * .62, cy + Math.sin(a) * R * .62, 12 * k); }
+  for (const rr of [.48, .53]) ring(nF * 2, R * rr, (x, y, a) => `<path transform="translate(${f(x)},${f(y)}) rotate(${f(a * 180 / Math.PI + (rr > .5 ? 2.5 : 0))})" d="M0 ${-14 * k} L${9 * k} 0 L0 ${14 * k} L${-9 * k} 0Z"/>`, 16);
+  ring(Math.round(nF * .7), R * .38, (x, y, a) => drop(x, y, 54 * k, 16 * k, a * 180 / Math.PI + 90), 30);
+  ring(Math.round(nF * .7), R * .28, (x, y) => circ(x, y, 7 * k), 14);
+  if (full) { holes += flowerH(cx, cy, 6 * k, 8); holes += circ(cx, cy, 22 * k); }
+  else ring(full ? 8 : 12, R * .16, (x, y, a) => heartH(x, y, 1.4 * k, a * 180 / Math.PI + 90), 40);
+  const arc = r => full ? `M${f(cx + r)} ${cy} A ${f(r)} ${f(r)} 0 1 1 ${f(cx - r)} ${cy} A ${f(r)} ${f(r)} 0 1 1 ${f(cx + r)} ${cy}`
+    : `M${f(cx + Math.cos(a0) * r)} ${f(cy + Math.sin(a0) * r)} A ${f(r)} ${f(r)} 0 0 1 ${f(cx + Math.cos(a1) * r)} ${f(cy + Math.sin(a1) * r)}`;
+  for (const rr of [.9, .68, .43, .22]) deco += stitch(arc(R * rr));
+  return { body, holes, deco, extra: '' };
+}
+P.doily = () => ({ w: 1600, h: 1600, ...doily(800, 800, 720, 0, TAU, 36) });
+P.corner = () => ({ w: 1200, h: 1200, ...doily(0, 0, 1110, 0, Math.PI / 2, 14) });
+
+// ハート
+P.heart = () => {
+  const cx = 800, cy = 700, S = 42;
+  const hf = sc => t => { const a = t * TAU; return [cx + sc * 16 * Math.sin(a) ** 3, cy - sc * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]; };
+  const outer = sampleCurve(hf(S), 64);
+  let body = `<path d="${outer.poly}"/>`, holes = '', deco = '';
+  outer.pts.forEach((p, i) => { body += circ(p.x, p.y, 36); body += circ(p.x + p.nx * 40, p.y + p.ny * 40, i % 2 ? 8 : 11); });
+  sampleCurve(hf(S * .9), 56).pts.forEach(p => holes += circ(p.x, p.y, 8));
+  sampleCurve(hf(S * .8), 28).pts.forEach(p => holes += drop(p.x, p.y, 46, 13, p.a * 180 / Math.PI + 90));
+  sampleCurve(hf(S * .63), 14).pts.forEach(p => holes += cloverH(p.x, p.y, 2.1, p.a * 180 / Math.PI + 90));
+  sampleCurve(hf(S * .47), 40).pts.forEach(p => holes += circ(p.x, p.y, 6));
+  holes += flowerH(cx, cy - 40, 5, 8) + circ(cx, cy - 40, 20);
+  sampleCurve(hf(S * .33), 8).pts.forEach(p => holes += heartH(p.x, p.y, 1.2));
+  for (const sc of [.96, .72, .55]) deco += stitch(sampleCurve(hf(S * sc), 10).poly);
+  return { w: 1600, h: 1500, body, holes, deco, extra: '' };
+};
+
+// 楕円の額
+P.oval = () => {
+  const cx = 600, cy = 700, RX = 520, RY = 620, IX = 360, IY = 460;
+  const ef = (rx, ry) => t => [cx + rx * Math.cos(t * TAU), cy + ry * Math.sin(t * TAU)];
+  const outer = sampleCurve(ef(RX, RY), 60), inner = sampleCurve(ef(IX, IY), 64);
+  let body = `<path fill-rule="evenodd" d="${outer.poly} ${inner.poly}"/>`, holes = '', deco = '';
+  outer.pts.forEach((p, i) => { body += circ(p.x, p.y, 32); body += circ(p.x + p.nx * 36, p.y + p.ny * 36, i % 2 ? 7 : 10); });
+  inner.pts.forEach(p => { body += circ(p.x, p.y, 20); body += circ(p.x - p.nx * 24, p.y - p.ny * 24, 6); });
+  sampleCurve(ef(RX - 40, RY - 40), 72).pts.forEach(p => holes += circ(p.x, p.y, 7));
+  sampleCurve(ef(RX - 84, RY - 84), 20).pts.forEach(p => holes += cloverH(p.x, p.y, 1.9, p.a * 180 / Math.PI + 90));
+  sampleCurve(ef(RX - 84, RY - 84), 20).pts.forEach((p, i, arr) => { const q = arr[(i + 1) % arr.length]; holes += flowerH((p.x + q.x) / 2, (p.y + q.y) / 2, 1.1, 5); });
+  sampleCurve(ef(IX + 44, IY + 44), 60).pts.forEach(p => holes += drop(p.x, p.y, 30, 9, p.a * 180 / Math.PI + 90));
+  for (const [a, b] of [[RX - 18, RY - 18], [RX - 126, RY - 126], [IX + 18, IY + 18]]) deco += stitch(sampleCurve(ef(a, b), 10).poly);
+  return { w: 1200, h: 1400, body, holes, deco, extra: '' };
+};
+
+// 16:9 の枠
+P.frame = () => {
+  const W = 1920, H = 1080, B = 120;
+  let body = `<path fill-rule="evenodd" d="M0 0 H${W} V${H} H0Z M${B} ${B} V${H - B} H${W - B} V${B}Z"/>`, holes = '', deco = '';
+  const rectPts = (inset, step) => {
+    const x0 = inset, y0 = inset, x1 = W - inset, y1 = H - inset, out = [];
+    const edge = (ax, ay, bx, by, nx, ny) => { const len = Math.hypot(bx - ax, by - ay), n = Math.round(len / step); for (let i = 0; i < n; i++) out.push({ x: ax + (bx - ax) * i / n, y: ay + (by - ay) * i / n, nx, ny, corner: i === 0 }); };
+    edge(x0, y0, x1, y0, 0, -1); edge(x1, y0, x1, y1, 1, 0); edge(x1, y1, x0, y1, 0, 1); edge(x0, y1, x0, y0, -1, 0);
+    return out;
+  };
+  rectPts(B, 52).forEach((p, i) => { body += circ(p.x, p.y, 24); body += circ(p.x - p.nx * 30 || p.x, p.y - p.ny * 30, i % 2 ? 6 : 8); });
+  // 角のふくらみ
+  for (const [x, y] of [[B, B], [W - B, B], [W - B, H - B], [B, H - B]]) body += circ(x, y, 46);
+  rectPts(22, 40).forEach(p => holes += circ(p.x, p.y, 7));
+  rectPts(60, 120).forEach(p => holes += p.corner ? flowerH(p.x, p.y, 2, 8) + circ(p.x, p.y, 8) : cloverH(p.x, p.y, 1.6, 45));
+  rectPts(60, 120).forEach((p, i, arr) => { const q = arr[(i + 1) % arr.length]; if (!q.corner) holes += circ((p.x + q.x) / 2, (p.y + q.y) / 2, 11); });
+  rectPts(97, 40).forEach(p => holes += drop(p.x, p.y, 22, 7, Math.atan2(p.ny, p.nx) * 180 / Math.PI + 90));
+  for (const [x, y] of [[B, B], [W - B, B], [W - B, H - B], [B, H - B]]) holes += heartH(x, y, 1.3);
+  for (const ins of [40, 82]) deco += stitch(`M${ins} ${ins} H${W - ins} V${H - ins} H${ins}Z`);
+  return { w: W, h: H, body, holes, deco, extra: '' };
+};
+
+// ---------- 描画 ----------
+const part = P[PART]();
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${part.w}" height="${part.h}" viewBox="0 0 ${part.w} ${part.h}">
+<defs><mask id="m" maskUnits="userSpaceOnUse" x="-50" y="-50" width="${part.w + 100}" height="${part.h + 100}">
+  <g fill="#fff" stroke="#fff" stroke-width="5">${part.body}</g><g fill="#000">${part.holes}</g></mask></defs>
+<g mask="url(#m)">
+  <g fill="${F}" stroke="${L}" stroke-width="5" stroke-linejoin="round">${part.body}</g>
+  <g fill="${F}">${part.body}</g>
+</g>
+<g fill="none" stroke="${L}" stroke-width="2.5">${part.holes}</g>
+${part.deco}${part.extra}
+</svg>`;
+document.body.innerHTML = svg;
+window.SIZE = [part.w, part.h];
+</script>
+</body>
+</html>
