@@ -12,10 +12,11 @@
 </style>
 </head>
 <body>
-<!-- 四つ葉×お花×チューリップ×ハート×リボンが上から降りそそぐ素材 (1920x1080, 20秒ループ, 全部不透明)。#bb でブルーバック、#alpha で透過、#t=秒 で静止 -->
+<!-- 四つ葉×お花×チューリップ×ハート×リボンが上から降りそそぐ素材 (1920x1080, 20秒ループ, 全部不透明)。#bb でブルーバック、#v で縦長 9:16、#alpha で透過、#t=秒 で静止 -->
 <div id="root"></div>
 <script>
-const W = 1920, H = 1080, T = 20, TAU = Math.PI * 2;
+const VERT = /(^#|&)v(&|$)/.test(location.hash);   // #v で縦長 9:16 (1080x1920)
+const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080, T = 20, TAU = Math.PI * 2;
 const hp = new URLSearchParams(location.hash.slice(1));
 for (const k of ['bb', 'alpha']) if (hp.has(k)) { document.documentElement.classList.add(k); document.body.classList.add(k); }
 const f = n => (+n).toFixed(2);
